@@ -1,0 +1,14 @@
+{
+  "targets": [ "mask", "glow" ],
+  "passes": [
+    {
+      "name": "asterian_astral:figure_over",
+      "intarget": "mask",
+      "outtarget": "glow",
+      "auxtargets": [
+        { "name": "FigureDepth", "id": "mask:depth" },
+        { "name": "WorldDepth", "id": "minecraft:main:depth" }
+      ]
+    }
+  ]
+}

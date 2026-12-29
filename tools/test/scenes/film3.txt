@@ -1,0 +1,187 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+hud off
+view fix 35 72.2 46.5
+chat
+rec c12_project
+wait 15
+down project
+wait 45
+up project
+wait 25
+down jump
+down forward
+wait 22
+up jump
+wait 14
+up forward
+wait 40
+key plane
+wait 40
+key plane
+wait 40
+key plane
+wait 30
+rec off
+view off
+cam 0
+look 90 0
+key pocket
+wait 70
+chat
+rec c13_pocket
+turn 3 110
+wait 115
+rec off
+key pocket
+wait 70
+key project
+wait 50
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+flags after-project
+look 90 0
+view fix 36 72 48
+rec c14_double
+wait 12
+key double
+wait 25
+look -90 0
+down forward
+wait 28
+up forward
+look 90 0
+cmd summon husk 33.5 70 38.5
+cmd summon husk 33.5 70 42.5
+wait 80
+key double
+wait 45
+rec off
+view off
+down sneak
+key double
+up sneak
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 10
+cmd fill 34 70 35 34 73 46 minecraft:stone_bricks
+cmd summon cow 31.5 70 38.5 {NoAI:1b}
+cmd summon husk 31.5 70 41.5 {NoAI:1b}
+cmd summon villager 31.5 70 44.5 {NoAI:1b}
+cmd summon item 37.5 70.5 43.5 {Item:{id:"minecraft:diamond",count:1}}
+cmd summon item 37.5 70.5 37.5 {Item:{id:"minecraft:emerald",count:1}}
+hud on
+cam 0
+look 90 5
+wait 25
+chat
+rec c15_esp
+wait 25
+key esp
+wait 60
+turn -1 30
+wait 32
+turn 1 60
+wait 62
+rec off
+key esp
+cmd fill 34 70 35 34 73 46 air
+cmd kill @e[type=!player,distance=..90]
+wait 10
+bot add
+wait 25
+bot at 37.5 70 40.5 -90
+wait 10
+bot hurt
+wait 12
+bot hurt
+wait 12
+bot hurt
+focus
+hud off
+look 90 0
+view fix 39 71.8 46
+wait 5
+rec c16_mend
+wait 15
+key mend
+wait 90
+key mend
+wait 20
+rec off
+view off
+wait 10
+bot project
+wait 25
+look 90 0
+down project
+wait 45
+up project
+wait 20
+down forward
+wait 12
+up forward
+key possess
+wait 30
+flags possess
+view orbit 3.5 1.4 28 150
+rec c17_possess
+wait 20
+down forward
+wait 30
+up forward
+wait 45
+rec off
+view off
+key possess
+wait 25
+key project
+wait 40
+bot back
+wait 10
+bot leave
+wait 10
+cmd tp @s 40.5 70 40.5 90 0
+hud on
+cam 0
+key stars
+wait 25
+chat
+rec c18_stars
+mouse -80 -40
+wait 30
+mouse 60 -20
+wait 30
+mouse 20 50
+wait 30
+mouse -40 30
+wait 30
+rec off
+press 256
+key show_overlay
+wait 15
+say done

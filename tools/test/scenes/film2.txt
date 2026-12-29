@@ -1,0 +1,171 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+cmd setblock 36 70 40 minecraft:amethyst_block
+cmd setblock 36 70 43 minecraft:oak_log
+cmd summon pig 36.5 70 37.5
+wait 10
+look 90 15
+key telekinesis
+wait 10
+view rel 2.5 1.7 6
+chat
+rec c06_tk
+wait 20
+hold use 4
+wait 30
+turn -2 25
+wait 30
+hold attack 4
+wait 30
+look 126.9 13
+wait 6
+hold use 4
+wait 30
+turn -3 22
+wait 26
+hold attack 4
+wait 40
+rec off
+view off
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 10
+look 90 0
+view orbit 6.5 3 28 200
+wait 5
+rec c07_burst
+wait 10
+tk 5 0
+wait 85
+hold attack 30
+wait 45
+rec off
+key telekinesis
+view off
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+focus
+look 90 6.5
+view fix 35 72.5 51
+wait 5
+rec c08_teleport
+wait 12
+down teleport
+wait 45
+up teleport
+wait 55
+rec off
+view off
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+focus
+look 90 22
+key rift
+wait 25
+look 0 9
+key rift
+wait 25
+hud on
+cam 0
+look 90 8
+chat
+wait 10
+rec c09_rift
+wait 45
+hud off
+view fix 45 73 35
+wait 15
+down forward
+wait 45
+up forward
+wait 45
+rec off
+view off
+down sneak
+key rift
+up sneak
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+cmd summon sheep 35.5 70 39.5
+cmd summon sheep 34.5 70 41.5
+cmd summon sheep 36.5 70 42.5
+cmd summon cow 35.5 70 38.5
+cmd summon sheep 33.5 70 40.5
+cmd summon pig 36.5 70 40.5
+focus
+look 90 14
+view fix 42 72 50
+wait 5
+rec c10_gravity
+wait 20
+key gravity
+wait 90
+down sneak
+key gravity
+up sneak
+wait 45
+rec off
+view off
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 10
+cmd summon cow 31.5 70 39.5
+cmd summon cow 30.5 70 42.5
+cmd summon sheep 32.5 70 41.5
+cmd summon pig 29.5 70 40.5
+cmd summon item 31.5 71 40.5 {Item:{id:"minecraft:diamond",count:8}}
+cmd summon item 30.5 71 38.5 {Item:{id:"minecraft:amethyst_shard",count:8}}
+focus
+look 90 -6
+view fix 44 74 51
+wait 5
+rec c11_hole
+wait 18
+tk 13 0
+wait 120
+tk 13 0
+wait 30
+focus
+tk 13 1
+wait 70
+tk 13 1
+wait 25
+rec off
+view off
+cmd kill @e[type=!player,distance=..90]
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+hud on
+key show_overlay
+cam 0
+wait 15
+say done

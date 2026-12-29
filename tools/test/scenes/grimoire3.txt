@@ -1,0 +1,34 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd time set noon
+cmd kill @e[type=!player]
+cmd tp @s 2.5 200 0.5 0 0
+wait 30
+key toggleShaders
+wait 60
+grim open
+cam 2
+wait 30
+shot NAME1
+grim shut
+wait 25
+shot NAME2
+cam 0
+wait 5
+shot NAME3
+grim open
+wait 25
+shot NAME4
+key toggleShaders
+wait 70
+shot NAME5
+grim shut
+wait 25
+shot NAME6
+grim free
+say done

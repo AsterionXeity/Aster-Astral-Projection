@@ -1,0 +1,26 @@
+{
+  "targets": [ "mask", "spread", "field", "glow" ],
+  "passes": [
+    {
+      "name": "asterian_astral:aura_blur",
+      "intarget": "mask",
+      "outtarget": "spread",
+      "uniforms": [ { "name": "BlurDir", "values": [ 1.0, 0.0 ] }, { "name": "Packed", "values": [ 1.0 ] } ]
+    },
+    {
+      "name": "asterian_astral:aura_blur",
+      "intarget": "spread",
+      "outtarget": "field",
+      "uniforms": [ { "name": "BlurDir", "values": [ 0.0, 1.0 ] } ]
+    },
+    {
+      "name": "asterian_astral:player_aura",
+      "intarget": "field",
+      "outtarget": "glow",
+      "auxtargets": [
+        { "name": "MaskSampler", "id": "mask" },
+        { "name": "SceneSampler", "id": "minecraft:main" }
+      ]
+    }
+  ]
+}

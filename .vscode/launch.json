@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Attach to Astral Test 1.21.1",
+      "request": "attach",
+      "hostName": "127.0.0.1",
+      "port": 5005,
+      "timeout": 30000,
+      "sourcePaths": [
+        "${workspaceFolder}/neoforge-1.21.1/src"
+      ]
+    },
+    {
+      "type": "java",
+      "name": "Debug Welloak is modding (build + launch + attach)",
+      "request": "attach",
+      "hostName": "127.0.0.1",
+      "port": 5006,
+      "timeout": 30000,
+      "preLaunchTask": "Launch Welloak is modding (debug)",
+      "sourcePaths": [
+        "${workspaceFolder}/neoforge-1.21.1/src"
+      ]
+    },
+    {
+      "type": "java",
+      "name": "Attach to Welloak is modding",
+      "request": "attach",
+      "hostName": "127.0.0.1",
+      "port": 5006,
+      "timeout": 30000,
+      "sourcePaths": [
+        "${workspaceFolder}/neoforge-1.21.1/src"
+      ]
+    }
+  ]
+}

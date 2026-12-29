@@ -1,0 +1,23 @@
+{
+  "astral_hum": {
+    "subtitle": "subtitles.asterian_astral.hum",
+    "sounds": [
+      {
+        "name": "asterian_astral:astral_hum",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "rift_open": {
+    "subtitle": "subtitles.asterian_astral.rift_open",
+    "sounds": [
+      "asterian_astral:rift_open"
+    ]
+  },
+  "rift_pass": {
+    "subtitle": "subtitles.asterian_astral.rift_pass",
+    "sounds": [
+      "asterian_astral:rift_pass"
+    ]
+  }
+}

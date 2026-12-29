@@ -1,0 +1,176 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+hud off
+cmd summon sheep 35.5 70 39.5
+cmd summon sheep 34.5 70 41.5
+cmd summon sheep 36.5 70 42.5
+cmd summon cow 35.5 70 38.5
+cmd summon sheep 33.5 70 40.5
+cmd summon pig 36.5 70 40.5
+focus
+look 90 14
+view aim 4.5
+view fix 47 73 53
+wait 8
+chat
+rec c10_gravity
+wait 20
+tk 33 0
+wait 130
+rec off
+view off
+view aim 1.0
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+focus
+look 90 0
+view fix 35 72.2 46.5
+wait 5
+chat
+rec c12_project
+wait 12
+mouse -61 8
+grim
+wait 14
+pick
+wait 60
+hud on
+wait 6
+shot NAME1
+astral s1
+hud off
+down jump
+down forward
+wait 9
+up jump
+wait 10
+up forward
+wait 45
+key plane
+wait 45
+key plane
+wait 45
+key plane
+wait 35
+rec off
+view off
+cam 0
+look 90 0
+key pocket
+wait 80
+hud on
+wait 6
+shot NAME2
+astral s2
+hud off
+chat
+rec c13_pocket
+turn 3 110
+wait 115
+rec off
+key pocket
+wait 80
+key project
+wait 60
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+bot add
+wait 25
+bot at 37.5 70 40.5 -90
+wait 10
+bot project
+wait 25
+look 90 0
+mouse -61 8
+grim
+wait 14
+pick
+wait 70
+hud on
+wait 6
+shot NAME3
+astral s3
+hud off
+look 90 10
+key possess
+wait 30
+hud on
+wait 6
+shot NAME4
+astral s4
+hud off
+view orbit 3.5 1.4 28 150
+chat
+rec c17_possess
+wait 25
+down forward
+wait 30
+up forward
+wait 50
+rec off
+view off
+key possess
+wait 30
+key project
+wait 50
+bot back
+wait 20
+bot leave
+wait 15
+cmd tp @s 40.5 70 40.5 90 0
+cmd kill @e[type=!player,distance=..90]
+cmd clear @s
+wait 10
+cmd fill 34 70 35 34 73 46 minecraft:stone_bricks
+cmd summon cow 31.5 70 38.5 {NoAI:1b}
+cmd summon husk 31.5 70 41.5 {NoAI:1b}
+cmd summon villager 31.5 70 44.5 {NoAI:1b}
+cmd summon item 37.5 70.5 43.5 {Item:{id:"minecraft:diamond",count:1}}
+cmd summon item 37.5 70.5 37.5 {Item:{id:"minecraft:emerald",count:1}}
+cam 0
+look 90 5
+wait 25
+chat
+rec c15_esp
+wait 25
+key esp
+wait 60
+turn -1 30
+wait 32
+turn 1 60
+wait 62
+rec off
+key esp
+cmd fill 34 70 35 34 73 46 air
+cmd kill @e[type=!player,distance=..90]
+cmd clear @s
+hud on
+key show_overlay
+cam 0
+wait 15
+say done

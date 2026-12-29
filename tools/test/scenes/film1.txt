@@ -1,0 +1,134 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+view aim 1.25
+grim open
+view orbit 2.7 1.5 18 140
+wait 20
+chat
+rec c01_book
+wait 80
+grim shut
+wait 55
+rec off
+grim free
+view off
+view aim 1.0
+wait 20
+hud on
+cam 0
+look 90 0
+mouse 100 70
+grim
+wait 14
+rec c02_pages
+wait 22
+mouse -113 -44
+wait 30
+mouse -87 -18
+wait 30
+mouse -113 8
+wait 30
+mouse -61 8
+wait 30
+mouse 100 70
+wait 6
+grim release
+wait 8
+click 120 82
+wait 14
+click -90 -20
+type Base rift:
+wait 5
+type  120 64 -300
+wait 6
+press 257
+type Meditate at dawn
+wait 5
+type  with Starling.
+wait 35
+rec off
+press 256
+wait 15
+hud off
+look 90 0
+view orbit 4.5 1.4 30 200
+wait 5
+rec c03_flight
+wait 12
+fly on
+wait 15
+down jump
+wait 32
+up jump
+wait 30
+view rel -7 1.0 4.5
+down forward
+wait 25
+down sprint
+wait 55
+up sprint
+up forward
+wait 25
+rec off
+view off
+fly off
+cmd tp @s 40.5 70 40.5 90 0
+wait 30
+look 90 0
+view orbit 3.6 1.2 22 130
+key meditate
+wait 30
+rec c04_meditate
+wait 105
+rec off
+key meditate
+wait 25
+cmd gamemode survival
+focus
+view orbit 4.2 1.4 24 150
+key shield
+wait 12
+rec c05_shield
+wait 30
+cmd summon arrow 33.5 71.4 40.5 {Motion:[2.2d,0.05d,0.0d]}
+wait 14
+cmd summon arrow 40.5 71.4 47.5 {Motion:[0.0d,0.05d,-2.2d]}
+wait 14
+cmd summon arrow 33.5 71.6 40.5 {Motion:[2.2d,0.05d,0.0d]}
+wait 14
+cmd summon arrow 40.5 71.4 33.5 {Motion:[0.0d,0.05d,2.2d]}
+wait 36
+rec off
+key shield
+view off
+cmd gamemode creative
+cmd kill @e[type=!player,distance=..90]
+hud on
+key show_overlay
+cam 0
+wait 15
+say done

@@ -1,0 +1,9 @@
+# built files and test output
+build/
+dist/
+backups/
+.vs/
+__pycache__/
+*.class
+*.tgz
+preview/*.mp4

@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build NeoForge 1.21.1",
+      "type": "process",
+      "command": "C:/Program Files/Git/bin/bash.exe",
+      "args": ["./build.sh", "121"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Launch Welloak is modding (debug)",
+      "detail": "Copies the 1.21.1 jar into the Prism instance, opens debug port 5006, launches it and waits for the port",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}/tools/launch-debug.ps1",
+        "-Name", "Welloak is modding",
+        "-Port", "5006"
+      ],
+      "dependsOn": "Build NeoForge 1.21.1",
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}

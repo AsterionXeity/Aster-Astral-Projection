@@ -1,0 +1,76 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+bot add
+wait 60
+bot kit
+bot at 37.5 70 40.5 -90
+wait 20
+bot project
+wait 40
+astral before
+cast project
+wait 45
+astral t45
+wait 45
+astral t90
+wait 60
+astral t150
+hud on
+wait 4
+shot NAME1
+hud off
+look 90 10
+key possess
+wait 30
+hud on
+wait 4
+shot NAME2
+hud off
+view orbit 3.5 1.4 28 150
+chat
+rec c17_possess
+wait 25
+down forward
+wait 30
+up forward
+wait 50
+rec off
+view off
+key possess
+wait 30
+key project
+wait 60
+bot back
+wait 20
+bot leave
+wait 15
+cmd tp @s 40.5 70 40.5 90 0
+hud on
+key show_overlay
+cam 0
+wait 15
+say done8

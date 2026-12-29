@@ -1,0 +1,49 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 9500
+cmd kill @e[type=!player]
+cmd execute positioned 40.5 0 40.5 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 0
+wait 60
+pos ground
+fps a
+shot NAME1
+look 0 0
+focus
+rec t_orbit
+view orbit 5 1.6 40 90
+wait 60
+fly on
+wait 20
+down forward
+wait 50
+up forward
+wait 20
+rec off
+wait 10
+view rel 3 1.2 4
+rec t_rel
+down forward
+down sprint
+wait 60
+up sprint
+up forward
+wait 10
+rec off
+view off
+wait 10
+fly off
+wait 30
+cam 2
+shot NAME2
+cam 0
+wait 20
+say done

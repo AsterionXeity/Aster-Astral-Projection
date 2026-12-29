@@ -1,0 +1,260 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+hud off
+look 90 0
+view orbit 4.5 1.4 30 200
+wait 5
+chat
+rec c03_flight
+wait 12
+fly on
+wait 15
+down jump
+wait 45
+up jump
+wait 25
+view rel -5 0.6 3.2
+down forward
+wait 25
+down sprint
+wait 50
+up sprint
+up forward
+wait 12
+rec off
+view off
+fly off
+cmd tp @s 40.5 70 40.5 90 0
+wait 30
+focus
+look 90 6.5
+view fix 34 72.3 47.5
+wait 5
+rec c08_teleport
+wait 12
+clickdown teleport
+wait 45
+up teleport
+wait 55
+rec off
+view off
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+focus
+look 90 22
+tk 32 0
+wait 25
+look 0 9
+tk 32 0
+wait 25
+cam 0
+look 90 8
+chat
+wait 10
+rec c09_rift
+wait 45
+view fix 46 74 33
+wait 15
+down forward
+wait 40
+up forward
+wait 45
+rec off
+view off
+tk 32 1
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+cmd summon sheep 35.5 70 39.5
+cmd summon sheep 34.5 70 41.5
+cmd summon sheep 36.5 70 42.5
+cmd summon cow 35.5 70 38.5
+cmd summon sheep 33.5 70 40.5
+cmd summon pig 36.5 70 40.5
+focus
+look 90 14
+view fix 42 72 50
+wait 5
+rec c10_gravity
+wait 20
+tk 33 0
+wait 100
+tk 33 1
+wait 45
+rec off
+view off
+cmd kill @e[type=!player,distance=..90]
+cmd tp @s 40.5 70 40.5 90 0
+wait 10
+cmd clear @s
+hud off
+look 90 0
+view fix 35 72.2 46.5
+mouse -61 8
+grim
+wait 14
+pick
+wait 4
+chat
+rec c12_project
+wait 50
+flags projecting
+down jump
+down forward
+wait 22
+up jump
+wait 14
+up forward
+wait 40
+key plane
+wait 40
+key plane
+wait 40
+key plane
+wait 30
+rec off
+view off
+cam 0
+look 90 0
+key pocket
+wait 70
+chat
+rec c13_pocket
+turn 3 110
+wait 115
+rec off
+key pocket
+wait 70
+key project
+wait 50
+cmd tp @s 40.5 70 40.5 90 0
+wait 15
+flags back-in-body
+bot add
+wait 25
+bot at 38.5 70 40.5 -90
+wait 10
+bot project
+wait 25
+look 90 0
+mouse -61 8
+grim
+wait 14
+pick
+wait 55
+flags projecting-2
+key possess
+wait 30
+flags possess
+view orbit 3.5 1.4 28 150
+rec c17_possess
+wait 20
+down forward
+wait 30
+up forward
+wait 45
+rec off
+view off
+key possess
+wait 25
+key project
+wait 40
+bot back
+wait 20
+cmd tp @s 40.5 70 40.5 90 0
+bot at 37.5 70 40.5 -90
+wait 10
+bot hurt
+wait 12
+bot hurt
+wait 12
+bot hurt
+focus
+look 90 0
+view fix 39.5 71.6 44.5
+wait 5
+rec c16_mend
+wait 15
+tk 35 0
+wait 90
+tk 35 0
+wait 20
+rec off
+view off
+bot leave
+wait 15
+focus
+look 90 0
+view fix 36 72 47
+rec c14_double
+wait 12
+tk 34 0
+wait 25
+look -90 0
+down forward
+wait 28
+up forward
+look 90 0
+cmd summon husk 33.5 70 38.5
+cmd summon husk 33.5 70 42.5
+wait 80
+tk 34 0
+wait 45
+rec off
+view off
+tk 34 1
+cmd kill @e[type=!player,distance=..90]
+cmd clear @s
+cmd tp @s 40.5 70 40.5 90 0
+wait 10
+cmd fill 34 70 35 34 73 46 minecraft:stone_bricks
+cmd summon cow 31.5 70 38.5 {NoAI:1b}
+cmd summon husk 31.5 70 41.5 {NoAI:1b}
+cmd summon villager 31.5 70 44.5 {NoAI:1b}
+cmd summon item 37.5 70.5 43.5 {Item:{id:"minecraft:diamond",count:1}}
+cmd summon item 37.5 70.5 37.5 {Item:{id:"minecraft:emerald",count:1}}
+cam 0
+look 90 5
+wait 25
+chat
+rec c15_esp
+wait 25
+tk 11 0
+wait 60
+turn -1 30
+wait 32
+turn 1 60
+wait 62
+rec off
+tk 11 0
+cmd fill 34 70 35 34 73 46 air
+cmd kill @e[type=!player,distance=..90]
+cmd clear @s
+hud on
+key show_overlay
+cam 0
+wait 15
+say done

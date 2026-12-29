@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.asterion.astral.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ChunkMapMixin"
+  ],
+  "client": [
+    "client.LevelRendererMixin",
+    "client.GameRendererMixin",
+    "client.PlayerModelMixin",
+    "client.CameraMixin",
+    "client.LivingEntityRendererMixin", "client.ItemInHandRendererMixin", "client.WalkAnimationMixin", "client.HumanoidArmorLayerMixin", "client.PlayerArmorMixin", "client.PlayerSkinMixin", "client.PlayerCapeMixin", "client.ClientChunkCacheMixin", "client.ChunkShelfMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

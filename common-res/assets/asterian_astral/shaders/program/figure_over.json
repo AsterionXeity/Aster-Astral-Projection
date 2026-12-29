@@ -1,0 +1,14 @@
+{
+  "blend": { "func": "add", "srcrgb": "one", "dstrgb": "zero" },
+  "vertex": "asterian_astral:astral",
+  "fragment": "asterian_astral:figure_over",
+  "attributes": [ "Position" ],
+  "samplers": [ { "name": "DiffuseSampler" }, { "name": "FigureDepth" }, { "name": "WorldDepth" } ],
+  "uniforms": [
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "OutSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "Hand", "type": "float", "count": 1, "values": [ 1.0 ] },
+    { "name": "Through", "type": "float", "count": 1, "values": [ 0.6 ] },
+    { "name": "Slack", "type": "float", "count": 1, "values": [ 0.005 ] }
+  ]
+}

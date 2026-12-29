@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All rights reserved"
+
+[[mods]]
+modId = "asterian_astral"
+version = "1.0.0"
+displayName = "Astral Projection"
+authors = "AsterionVT"
+logoFile = "asterian_astral_logo.png"
+description = '''
+Leave your body behind. Hold the Astral key (G) still to meditate, and your spirit slips free: a translucent, glowing form that flies and drifts through walls while your body hovers in meditation, tethered to you by a silver cord.
+
+Stray too far and the cord snaps you home. Anything that harms your body pulls you back. Lower yourself to the physical plane (H) to break, use and fight while still projected.
+'''
+
+[[dependencies.asterian_astral]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.asterian_astral]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"

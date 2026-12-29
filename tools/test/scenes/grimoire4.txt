@@ -1,0 +1,61 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+cmd gamemode creative
+cmd time set noon
+cmd kill @e[type=!player]
+cmd tp @s 2.5 200 0.5 0 0
+wait 30
+grim
+wait 12
+shot NAME1
+grim release
+wait 5
+flags pinned
+click 120 82
+wait 8
+shot NAME2
+click -90 -20
+type Rift to the base: 120 64 -300
+press 257
+type Friends who project: Starling
+press 257
+press 257
+type The quick brown fox jumps over the lazy dog and keeps on running until the line must wrap around.
+wait 8
+shot NAME3
+click 90 -20
+type Second page. w a s d keys only write here.
+wait 4
+pos typed
+press 267
+wait 6
+type Page three
+wait 4
+shot NAME4
+press 266
+press 266
+wait 6
+flags back-at-arts
+mouse -113 -44
+wait 6
+shot NAME5
+pick
+wait 20
+flags cast-after-notes
+fly off
+wait 5
+grim
+wait 10
+grim release
+wait 4
+click 120 82
+wait 8
+shot NAME6
+press 256
+wait 5
+flags closed
+say done
