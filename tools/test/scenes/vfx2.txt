@@ -1,0 +1,80 @@
+wait 60
+respawn
+wait 40
+close
+cam 0
+fly off
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 9500
+cmd tp @s 40.5 70 40.5 90 0
+wait 20
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd fill 16 83 16 64 95 64 air
+cmd kill @e[type=!player,distance=..90]
+wait 40
+key show_overlay
+chat
+focus
+look 90 0
+hud off
+cmd time set 6000
+cmd tp @s 62.5 70 40.5 90 2.5
+wait 10
+cmd summon husk 25.5 70 40.5 {NoAI:1b}
+cmd summon husk 22.5 70 37.5 {NoAI:1b}
+cmd summon husk 28.5 70 44.5 {NoAI:1b}
+cmd summon husk 21.5 70 44.5 {NoAI:1b}
+cmd summon husk 29.5 70 36.5 {NoAI:1b}
+cmd summon husk 19.5 70 40.5 {NoAI:1b}
+cmd summon zombie 25.5 70 33.5 {NoAI:1b}
+cmd summon skeleton 25.5 70 47.5 {NoAI:1b}
+wait 20
+focus
+cam 0
+look 90 2.5
+wait 5
+rec NAME
+wait 20
+say cast
+tk 13 1
+wait 4
+look 90 -13
+wait 18
+shot NAME1
+wait 30
+shot NAME2
+wait 22
+shot NAME3
+wait 22
+shot NAME4
+wait 22
+shot NAME5
+wait 20
+shot NAME6
+wait 12
+shot NAME7
+wait 8
+shot NAME8
+wait 6
+shot NAME9
+wait 6
+shot NAME10
+wait 6
+shot NAME11
+wait 10
+shot NAME12
+wait 30
+shot NAME13
+wait 100
+rec off
+fps
+say done NAME

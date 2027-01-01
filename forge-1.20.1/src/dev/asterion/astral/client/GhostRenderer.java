@@ -116,6 +116,11 @@ final class GhostRenderer {
         ps.popPose();
     }
 
+    /** What a spirit's own hands are drawn through. */
+    static MultiBufferSource solidHands(MultiBufferSource src, AbstractClientPlayer pl) {
+        return GhostBuffers.solid(src, pl.getSkinTextureLocation(), BODY_R, BODY_G, BODY_B);
+    }
+
     private static void drawArm(PlayerRenderer renderer, PoseStack ps, MultiBufferSource buffers, AbstractClientPlayer pl, HumanoidArm arm) {
         if (arm == HumanoidArm.RIGHT) renderer.renderRightHand(ps, buffers, LightTexture.FULL_BRIGHT, pl);
         else renderer.renderLeftHand(ps, buffers, LightTexture.FULL_BRIGHT, pl);

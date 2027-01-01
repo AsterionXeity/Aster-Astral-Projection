@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class AstralNetwork {
     public static final int PROJECT = 0, RETURN = 1, PLANE = 2, MEDITATE_ON = 3, MEDITATE_OFF = 4, PLANE_NEXT = 5, POCKET = 6;
-    private static final String VERSION = "7";
+    private static final String VERSION = "10";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(AstralProjection.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -311,6 +311,57 @@ public final class AstralNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), payload);
     }
 
+    /** The sizes of the great effects, as the server has them. */
+    public record TunePayload(java.util.Map<String, Double> values) {
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(values.size());
+            values.forEach((k, v) -> {
+                buf.writeUtf(k);
+                buf.writeDouble(v);
+            });
+        }
+
+        static TunePayload read(FriendlyByteBuf buf) {
+            int n = Math.min(buf.readVarInt(), 1024);
+            java.util.Map<String, Double> m = new java.util.HashMap<>();
+            for (int i = 0; i < n; i++) m.put(buf.readUtf(), buf.readDouble());
+            return new TunePayload(m);
+        }
+    }
+
+    /** One of the great effects ({@link Blast}): what, where, how large, how strong, and a direction or second place. */
+    public record BlastPayload(int kind, double x, double y, double z, float radius, float power, float dx, float dy, float dz) {
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(kind);
+            buf.writeDouble(x);
+            buf.writeDouble(y);
+            buf.writeDouble(z);
+            buf.writeFloat(radius);
+            buf.writeFloat(power);
+            buf.writeFloat(dx);
+            buf.writeFloat(dy);
+            buf.writeFloat(dz);
+        }
+
+        static BlastPayload read(FriendlyByteBuf buf) {
+            return new BlastPayload(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+        }
+    }
+
+    /** Everyone in that world sees it, however far. */
+    static void blast(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.world.phys.Vec3 at, double radius, double power, net.minecraft.world.phys.Vec3 dir) {
+        BlastPayload b = new BlastPayload(kind, at.x, at.y, at.z, (float) radius, (float) power, (float) dir.x, (float) dir.y, (float) dir.z);
+        for (ServerPlayer p : level.players()) sendToPlayer(p, b);
+    }
+
+    static void sendToPlayer(ServerPlayer p, TunePayload payload) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), payload);
+    }
+
+    static void sendToPlayer(ServerPlayer p, BlastPayload payload) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), payload);
+    }
+
     static void register() {
         CHANNEL.messageBuilder(ActionPayload.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ActionPayload::write).decoder(ActionPayload::read)
@@ -363,6 +414,12 @@ public final class AstralNetwork {
         CHANNEL.messageBuilder(DreamPayload.class, 14, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(DreamPayload::write).decoder(DreamPayload::read)
                 .consumerMainThread((payload, ctx) -> dev.asterion.astral.client.ClientPocket.handleDream(payload)).add();
+        CHANNEL.messageBuilder(TunePayload.class, 15, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TunePayload::write).decoder(TunePayload::read)
+                .consumerMainThread((payload, ctx) -> dev.asterion.astral.client.Spectacle.tuned(payload)).add();
+        CHANNEL.messageBuilder(BlastPayload.class, 16, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BlastPayload::write).decoder(BlastPayload::read)
+                .consumerMainThread((payload, ctx) -> dev.asterion.astral.client.Spectacle.blast(payload)).add();
     }
 
     static void sendTrackingAndSelf(ServerPlayer p, MendPayload payload) {

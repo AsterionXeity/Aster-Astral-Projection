@@ -1,0 +1,96 @@
+cmd kill @e[type=!player,distance=..90]
+cmd time set 6000
+cmd tp @s 40.5 70 40.5 90 0
+view off
+cam 1
+wait 20
+focus
+look 90 0
+rec NAME_med
+wait 10
+key meditate
+wait 110
+key meditate
+wait 30
+rec off
+key shield
+rec NAME_shield
+wait 50
+key shield
+wait 20
+rec off
+cmd tp @s 40.5 70 40.5 90 0
+key telekinesis
+wait 10
+view fix 44 73 49
+view aim 1.2
+rec NAME_burst
+wait 10
+tk 5 0
+wait 85
+hold attack 30
+wait 60
+rec off
+key telekinesis
+view off
+cmd tp @s 46.5 70 40.5 90 -6
+wait 10
+cmd summon cow 31.5 70 39.5
+cmd summon cow 30.5 70 42.5
+cmd summon sheep 32.5 70 41.5
+cmd summon pig 29.5 70 40.5
+focus
+look 90 -6
+cam 0
+rec NAME_hole
+wait 18
+tk 13 0
+wait 130
+tk 13 0
+wait 70
+rec off
+cmd kill @e[type=!player,distance=..90]
+cmd fill 16 66 16 64 68 64 dirt
+cmd fill 16 69 16 64 69 64 grass_block
+cmd fill 16 70 16 64 82 64 air
+cmd tp @s 40.5 70 40.5 90 0
+cam 1
+focus
+wait 10
+view fix 35 72.2 46.5
+view aim 1.2
+rec NAME_project
+wait 15
+cast project
+wait 70
+key plane
+wait 40
+key plane
+wait 40
+cast project
+wait 60
+rec off
+view off
+cmd tp @s 58.5 70 40.5 90 0
+cam 1
+focus
+wait 10
+rec NAME_flight
+wait 10
+fly on
+wait 14
+down jump
+wait 16
+up jump
+down forward
+down sprint
+wait 90
+up sprint
+up forward
+wait 20
+fly off
+wait 40
+rec off
+cmd tp @s 40.5 70 40.5 90 0
+fps
+say done NAME

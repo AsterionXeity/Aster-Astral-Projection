@@ -41,7 +41,7 @@ public final class Rifts {
         RiftEntity gate = RiftEntity.of(level, at[0], at[1], at[2], (float) at[3]);
         level.addFreshEntity(gate);
         level.playSound(null, at[0], at[1], at[2], AstralSounds.RIFT_OPEN, SoundSource.PLAYERS, 1.0F, pair == null ? 1.0F : 1.12F);
-        Fx.send(level, Fx.TK_SHATTER, at[0], at[1] + RiftEntity.HALF_H, at[2], 0.0F);
+        Fx.send(level, Fx.RIFT_OPEN, at[0], at[1] + RiftEntity.HALF_H, at[2], 0.0F);
         if (pair == null) {
             pair = new Pair();
             pair.a = gate;

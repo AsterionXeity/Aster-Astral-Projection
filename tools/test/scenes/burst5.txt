@@ -1,0 +1,31 @@
+close
+holes off
+cmd astral stop
+cmd astral preset normal
+cmd astral level set 50
+fly on
+cmd spreadplayers PX PZ 0 30 false @s
+wait 60
+cmd tp @s ~ 190 ~
+look 60 40
+focus
+cmd astral cast black_hole 15
+shot NAMEa
+wait 200
+hole before
+cmd astral cast black_hole
+wait 30
+hole b0
+wait 10
+hole b1
+shot NAMEb
+wait 10
+hole b2
+wait 20
+hole b3
+shot NAMEc
+wait 20
+hole b4
+wait 40
+hole b5
+say done NAME

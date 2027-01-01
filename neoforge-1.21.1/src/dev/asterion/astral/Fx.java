@@ -9,7 +9,8 @@ import net.minecraft.server.level.ServerLevel;
  */
 public final class Fx {
     public static final int PLANE = 0, PROJECT_OUT = 1, PROJECT_IN = 2, TK_SHOCKWAVE = 3, TK_SETTLE = 4, TK_HOLD = 5, TK_PULL = 6,
-            TK_DEFLECT = 7, TK_FLIGHT = 8, TK_SHATTER = 9, TP_LINGER = 10, BODY_AMBIENT = 11;
+            TK_DEFLECT = 7, TK_FLIGHT = 8, TK_SHATTER = 9, TP_LINGER = 10, BODY_AMBIENT = 11, STAR_FALL = 12, STAR_GATHER = 13, STAR_GREAT = 14,
+            HOLE_OPEN = 15, HOLE_COLLAPSE = 16, LEVEL_UP = 17, MEND = 18, RIFT_OPEN = 19, SWAP = 20, POSSESS = 21, TP_ARRIVE = 22;
 
     public interface Sink {
         void play(int kind, double x, double y, double z, float arg);

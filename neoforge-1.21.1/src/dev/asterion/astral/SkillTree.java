@@ -133,6 +133,14 @@ public final class SkillTree {
         Telekinesis.skillChanged(p);
     }
 
+    static int free(Player p) {
+        return points(bits(p), Skill.level(p));
+    }
+
+    static int used(Player p) {
+        return spent(bits(p));
+    }
+
     static void sync(ServerPlayer p) {
         AstralNetwork.sendToPlayer(p, new AstralNetwork.StarsPayload(AstralConfig.SKILL_TREE.get() ? bits(p) : 0L));
     }

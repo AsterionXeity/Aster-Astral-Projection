@@ -1,0 +1,63 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 100
+chat
+hud off
+look YAW PITCH
+cmd astral level set 10
+focus
+wait 30
+cam 1
+rec NAME
+cmd astral cast shield
+wait 4
+shot NAMEa
+wait 6
+shot NAMEb
+wait 8
+shot NAMEc
+wait 30
+shot NAMEd
+cmd execute at @s anchored eyes run summon arrow ^ ^ ^7 {Motion:[0.0,0.0,0.0]}
+cmd execute at @s run summon creeper ~3 ~ ~ {Fuse:1,ignited:1b}
+cmd gamemode survival
+wait 5
+shot NAMEe
+wait 5
+shot NAMEf
+cmd execute at @s run summon zombie ~2.5 ~ ~1
+cmd execute at @s run summon creeper ~-3 ~ ~2 {Fuse:1,ignited:1b}
+wait 8
+shot NAMEg
+cam 0
+wait 10
+shot NAMEh
+cmd execute at @s run summon creeper ^ ^ ^3 {Fuse:1,ignited:1b}
+wait 8
+shot NAMEi
+cam 1
+wait 10
+cmd astral cast shield
+wait 3
+shot NAMEj
+wait 4
+shot NAMEk
+wait 8
+shot NAMEl
+cmd gamemode creative
+rec off
+fps
+flags NAME
+hud on
+say done NAME

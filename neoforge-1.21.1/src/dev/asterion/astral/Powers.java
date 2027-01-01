@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** The powers of the wheel: rift gates, gravity shift, the double, mending, possession, dreams, and the star tree's requests. */
 public final class Powers {
     /** Actions, sent like telekinesis's own (all of its are below these). The value is 1 with sneak held. */
-    public static final int RIFT = 32, GRAVITY = 33, DOUBLE = 34, MEND = 35, POSSESS = 36, DREAM = 37, LIGHT_STAR = 40, CLEAR_STARS = 41, LOOK = 42;
+    public static final int RIFT = 32, GRAVITY = 33, DOUBLE = 34, MEND = 35, POSSESS = 36, DREAM = 37, LIGHT_STAR = 40, CLEAR_STARS = 41, LOOK = 42, QUASAR = 50, STAR = 51, END = 52;
 
     static final int NORMAL = 0xC9B6FF, WARN = 0xFF9FB8;
 
@@ -32,6 +32,7 @@ public final class Powers {
             case MEND -> AstralConfig.MENDING.get();
             case POSSESS -> AstralConfig.POSSESSION.get();
             case DREAM -> AstralConfig.DREAMS.get();
+            case QUASAR, STAR, END -> AstralConfig.GREAT_POWERS.get();
             default -> false;
         };
         if (!allowed) {
@@ -45,6 +46,9 @@ public final class Powers {
             case MEND -> Mending.toggle(p, sneak);
             case POSSESS -> AstralManager.possess(p);
             case DREAM -> Dreams.enter(p);
+            case QUASAR -> Marvels.quasar(p);
+            case STAR -> Marvels.star(p, sneak);
+            case END -> Marvels.end(p, sneak);
             default -> { }
         }
     }
@@ -68,6 +72,7 @@ public final class Powers {
         Mending.stop(p);
         Dreams.leave(p, true);
         RiftLand.forget(p);
+        Marvels.forget(p);
     }
 
     static void clear() {
@@ -77,6 +82,7 @@ public final class Powers {
         Mending.clear();
         Dreams.clear();
         RiftLand.clear();
+        Marvels.clear();
     }
 
     private Powers() {}

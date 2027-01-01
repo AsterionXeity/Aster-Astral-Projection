@@ -82,7 +82,7 @@ public final class Mending {
             level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5F, 1.2F + t.getHealth() / t.getMaxHealth() * 0.6F);
         }
         if (t.getHealth() >= t.getMaxHealth()) {
-            Fx.send(level, Fx.TK_FLIGHT, t.getX(), t.getY(), t.getZ(), 0.0F);
+            Fx.send(level, Fx.MEND, t.getX(), t.getY(), t.getZ(), 0.0F);
             stop(p);
         }
     }

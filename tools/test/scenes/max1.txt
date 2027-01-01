@@ -1,0 +1,19 @@
+close
+holes off
+cmd astral stop
+cmd astral level set 50
+cmd astral preset max
+fly on
+cmd tp @s PX 190 PZ
+look 60 40
+wait 60
+focus
+cmd astral cast black_hole 15
+wait 240
+hole t12
+wait 200
+hole t22
+cmd astral stop
+cmd astral preset normal
+wait 20
+say done NAME

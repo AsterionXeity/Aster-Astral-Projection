@@ -68,7 +68,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
  */
 public final class Telekinesis {
     // actions from the client: every key is a toggle
-    public static final int MODE = 0, GRAB = 1, THROW = 2, PLACE = 3, DISTANCE = 4, CHARGE = 5, SHIELD = 7, FLIGHT = 9, ESP = 11, HOLE = 13, MEDITATE = 15, TAKE = 17, HOLE_BLOCKS = 19, BOOK = 21;
+    public static final int MODE = 0, GRAB = 1, THROW = 2, PLACE = 3, DISTANCE = 4, CHARGE = 5, SHIELD = 7, FLIGHT = 9, ESP = 11, HOLE = 13, MEDITATE = 15, TAKE = 17, HOLE_BLOCKS = 19, BOOK = 21, HOLE_THROW = 23;
     // state flags sent to clients
     public static final int F_SHIELD = 1, F_FLIGHT = 2, F_GRAB = 4, F_CHARGING = 8, F_HOLD_BLOCK = 16, F_CAST = 32, F_ACTIVE = 64, F_ESP = 128, F_MEDITATE = 256;
     /** Telekinetic flight was let go in the air: sinking gently, still in the flight pose, safe until the ground. */
@@ -100,6 +100,8 @@ public final class Telekinesis {
         double distance = 6.0;
         long chargeStart = -1;
         boolean shield;
+        /** Harm the shield has taken in since it went up. */
+        float stored;
         boolean flight;
         /** Coming down after flight: a slow descent (steered by the client) and no fall damage until you touch the ground. */
         boolean glide;
@@ -178,6 +180,11 @@ public final class Telekinesis {
     }
 
     /** For other powers (teleporting): pays from the same focus, with the same cost multiplier. */
+    /** Something of theirs is being cast right now: their body shows it. */
+    static void busy(ServerPlayer p) {
+        state(p).cast = 10;
+    }
+
     static boolean payFocus(ServerPlayer p, float amount) {
         return spend(p, state(p), amount);
     }
@@ -277,7 +284,12 @@ public final class Telekinesis {
             return;
         }
         if (action == HOLE) {
-            BlackHoles.cast(p, value > 0.5F, value > -0.5F);
+            if (value > 0.5F) Starfall.cast(p);
+            else BlackHoles.begin(p, value > -0.5F);
+            return;
+        }
+        if (action == HOLE_THROW) {
+            BlackHoles.loose(p, value > -0.5F);
             return;
         }
         if (action == HOLE_BLOCKS) {
@@ -333,6 +345,7 @@ public final class Telekinesis {
             case SHIELD -> {
                 if (s.shield) {
                     s.shield = false;
+                    letLoose(p, s);
                     p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.8F, 1.2F);
                 } else {
                     shieldOn(p, s);
@@ -834,22 +847,46 @@ public final class Telekinesis {
             return;
         }
         s.shield = true;
+        s.stored = 0.0F;
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
+    }
+
+    /** How far the shield stands off its bearer. */
+    public static double shieldRadius() {
+        return 2.1 * Math.max(0.3, Tune.SHIELD_SIZE.get());
+    }
+
+    /** The shield goes down: everything it took in goes out again, in a ring. */
+    private static void letLoose(ServerPlayer p, State s) {
+        float held = s.stored;
+        s.stored = 0.0F;
+        if (held < 3.0F) return;
+        ServerLevel level = p.serverLevel();
+        Vec3 c = p.getBoundingBox().getCenter();
+        double r = shieldRadius() + 3.0 + Math.sqrt(held) * 1.3;
+        AstralNetwork.blast(level, Blast.PARRY, c, r, Math.min(1.0, held / 40.0), Vec3.ZERO);
+        Marvels.wound(level, p, p, c, r, held * 0.8F);
+        level.playSound(null, c.x, c.y, c.z, AstralSounds.STAR_GREAT, SoundSource.PLAYERS, 2.0F, 1.6F);
     }
 
     private static void shieldTick(ServerPlayer p, State s) {
         ServerLevel level = p.serverLevel();
         Vec3 c = p.getBoundingBox().getCenter();
-        AABB area = new AABB(c, c).inflate(3.5);
+        double wide = shieldRadius();
+        AABB area = new AABB(c, c).inflate(wide + 1.6);
         for (Projectile proj : level.getEntitiesOfClass(Projectile.class, area)) {
             if (proj.getOwner() == p) continue;
             Vec3 v = proj.getDeltaMovement();
             Vec3 to = c.subtract(proj.position());
-            if (v.lengthSqr() < 0.01 || v.dot(to) <= 0 || to.length() > 3.0) continue;
+            if (v.lengthSqr() < 0.01 || v.dot(to) <= 0 || to.length() > wide + 1.1) continue;
             if (proj instanceof AbstractHurtingProjectile) {
                 proj.hurt(p.damageSources().playerAttack(p), 1.0F);
             } else {
-                proj.setDeltaMovement(v.scale(-0.45));
+                // back where it came from, as hard as it came
+                net.minecraft.world.entity.Entity shooter = proj.getOwner();
+                Vec3 back = shooter == null || shooter == p ? v.scale(-1.0) : shooter.getBoundingBox().getCenter().subtract(proj.position());
+                proj.setDeltaMovement(back.normalize().scale(Math.max(1.2, v.length() * 1.15)));
+                s.stored += 2.0F;
                 proj.setOwner(p);
                 proj.hurtMarked = true;
             }
@@ -857,14 +894,14 @@ public final class Telekinesis {
         }
         for (TelekineticBlockEntity tb : level.getEntitiesOfClass(TelekineticBlockEntity.class, area,
                 e -> e.getMode() == TelekineticBlockEntity.THROWN && !p.getUUID().equals(e.ownerUuid()))) {
-            if (tb.position().distanceTo(c) < 3.0) {
+            if (tb.position().distanceTo(c) < wide + 1.1) {
                 Vec3 at = tb.position();
                 tb.shatter();
                 deflected(p, s, at);
             }
         }
         if (p.tickCount % 5 == 0) {
-            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(c, c).inflate(2.2), m -> m instanceof Enemy && m.isAlive())) {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(c, c).inflate(wide), m -> m instanceof Enemy && m.isAlive())) {
                 Vec3 away = m.position().subtract(p.position()).multiply(1, 0, 1);
                 if (away.lengthSqr() < 1.0E-4) away = new Vec3(1, 0, 0);
                 m.setDeltaMovement(m.getDeltaMovement().add(away.normalize().scale(0.5).add(0, 0.15, 0)));
@@ -888,7 +925,17 @@ public final class Telekinesis {
         if (source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         if (source.getEntity() == null && source.getDirectEntity() == null && !source.is(DamageTypeTags.IS_EXPLOSION)) return amount;
         drain(p, s, 3.0F + amount);
-        if (s.focus <= 0) s.shield = false;
+        // what it takes in it keeps, and gives back when it is lowered
+        s.stored = Math.min(400.0F, s.stored + amount);
+        net.minecraft.world.entity.Entity by = source.getDirectEntity() != null ? source.getDirectEntity() : source.getEntity();
+        Vec3 mid = p.getBoundingBox().getCenter(), way = by == null ? p.getLookAngle() : by.getBoundingBox().getCenter().subtract(mid);
+        way = way.lengthSqr() < 1.0E-4 ? new Vec3(0, 1, 0) : way.normalize();
+        Fx.send(p.serverLevel(), Fx.TK_DEFLECT, mid.x + way.x * shieldRadius(), mid.y + way.y * shieldRadius(), mid.z + way.z * shieldRadius(), Math.min(1.0F, amount / 12.0F));
+        if (by instanceof LivingEntity le && le != p) le.knockback(0.7, -way.x, -way.z);
+        if (s.focus <= 0) {
+            s.shield = false;
+            letLoose(p, s);
+        }
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.7F, 1.6F);
         return amount * Math.max(0.1F, 0.3F / Skill.power(p)) * (SkillTree.has(p, SkillTree.Star.BULWARK) ? 0.5F : 1.0F);
     }
@@ -1049,6 +1096,14 @@ public final class Telekinesis {
     static void onHurt(ServerPlayer p) {
         State s = STATES.get(p.getUUID());
         if (s != null && s.meditating) endMeditation(p, s, true);
+    }
+
+    static float focus(ServerPlayer p) {
+        return state(p).focus;
+    }
+
+    static void setFocus(ServerPlayer p, float to) {
+        state(p).focus = Math.max(0.0F, Math.min(Skill.cap(p), to));
     }
 
     /** The skill level moved (a new level, or the command): the pool and the HUD follow. */
@@ -1235,6 +1290,7 @@ public final class Telekinesis {
         STATES.remove(p.getUUID());
         AstralRegistry.SERVER_GLIDING.remove(p.getUUID());
         BlackHoles.forget(p);
+        Starfall.forget(p);
     }
 
     static void onDeath(ServerPlayer p) {

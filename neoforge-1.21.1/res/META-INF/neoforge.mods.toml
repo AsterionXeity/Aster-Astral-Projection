@@ -9,9 +9,7 @@ displayName = "Astral Projection"
 authors = "AsterionVT"
 logoFile = "asterian_astral_logo.png"
 description = '''
-Leave your body behind. Hold the Astral key (G) still to meditate, and your spirit slips free: a translucent, glowing form that flies and drifts through walls while your body hovers in meditation, tethered to you by a silver cord.
-
-Stray too far and the cord snaps you home. Anything that harms your body pulls you back. Lower yourself to the physical plane (H) to break, use and fight while still projected.
+Leave your body behind: astral projection, telekinesis, flight, black holes, quasars and falling stars..
 '''
 
 [[mixins]]

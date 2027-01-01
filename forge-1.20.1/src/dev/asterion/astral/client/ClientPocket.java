@@ -225,6 +225,7 @@ public final class ClientPocket {
         swallow(ClientEsp.KEY_ESP);
         swallow(ClientHoles.KEY_HOLE);
         swallow(ClientHoles.KEY_BLOCKS);
+        swallow(TkFlight.KEY_EFFECTS);
         for (net.minecraft.client.KeyMapping k : ClientPowers.KEYS) swallow(k);
 
         // the eye flies as you do by telekinesis, with the same momentum, but slowly and without the boost

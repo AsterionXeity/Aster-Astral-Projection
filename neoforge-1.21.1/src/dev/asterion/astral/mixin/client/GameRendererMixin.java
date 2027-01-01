@@ -1,6 +1,8 @@
 package dev.asterion.astral.mixin.client;
 
 import dev.asterion.astral.client.AstralFx;
+import dev.asterion.astral.client.HandAura;
+import dev.asterion.astral.client.Lumen;
 import dev.asterion.astral.client.RiftView;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;
@@ -23,6 +25,19 @@ public abstract class GameRendererMixin {
     private void asterian_astral$riftView(DeltaTracker delta, CallbackInfo ci) {
         GameRenderer self = (GameRenderer) (Object) this;
         RiftView.before(self, delta.getGameTimeDeltaPartialTick(true), () -> self.renderLevel(delta));
+    }
+
+    /** The world is drawn. */
+    @Inject(method = "renderLevel", at = @At("RETURN"), require = 0)
+    private void asterian_astral$morning(CallbackInfo ci) {
+        Lumen.arm();
+    }
+
+    /** The world and its screen effects are done, the interface is not drawn yet: here the great effects go over the picture. */
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;bindWrite(Z)V", shift = At.Shift.AFTER), require = 0)
+    private void asterian_astral$lumen(DeltaTracker delta, boolean world, CallbackInfo ci) {
+        Lumen.compose();
+        HandAura.finish(delta.getGameTimeDeltaPartialTick(false));
     }
 
     @Inject(method = "resetProjectionMatrix", at = @At("HEAD"), require = 0)

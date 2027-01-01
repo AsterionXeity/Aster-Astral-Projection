@@ -25,7 +25,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** Game-bus handlers that keep an intangible spirit from touching the world (and the world from touching it). */
 public final class AstralEvents {
@@ -233,6 +235,7 @@ public final class AstralEvents {
             AstralManager.onLogin(p);
             Telekinesis.onLogin(p);
             SkillTree.sync(p);
+            AstralNetwork.sendToPlayer(p, new AstralNetwork.TunePayload(Tune.all()));
         }
     }
 
@@ -256,7 +259,18 @@ public final class AstralEvents {
     }
 
     @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post e) {
+        Ruin.tick(e.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onServerStarting(ServerAboutToStartEvent e) {
+        Tune.load();
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent e) {
+        Ruin.stopAll();
         AstralManager.shutdown(e.getServer());
         Telekinesis.shutdown(e.getServer());
     }
@@ -265,6 +279,7 @@ public final class AstralEvents {
     public static void onServerStopped(ServerStoppedEvent e) {
         AstralRegistry.SERVER.clear();
         Powers.clear();
+        Ruin.clear();
     }
 
     @SubscribeEvent

@@ -15,11 +15,11 @@ import net.minecraft.util.Mth;
 /**
  * Your own arm, in first person, while you wield a power: the astral look and the light that others see on your body.
  * While the hand is drawn its shape is marked in a layer of its own; then the arm is recoloured and the light grown
- * around it. A shader pack draws the hand early, in the middle of its world, so there the light waits until the pack
- * has finished the picture. Not while projecting, where the whole view is already astral.
+ * around it. The light waits until everything that bends or colours the picture is
+ * done with it, so it sits on the arm however fast you fly. Not while projecting, where the whole view is already astral.
  */
 public final class HandAura {
-    private static final AuraLayer LAYER = new AuraLayer("first-person hand");
+    private static final AuraLayer LAYER = AuraLayer.ofArm("first-person hand", 64.0F);
     /** What you hold wears only a thin edge of the light: a layer of its own, whose light does not reach far. */
     private static final AuraLayer ITEM = new AuraLayer("first-person item", 10.0F);
     private static boolean active, itemActive;
@@ -84,16 +84,16 @@ public final class HandAura {
         heldItem = 0;
         if (!active) return;
         active = itemActive = false;
-        boolean pack = BodyAura.shaderPack();
-        if (!pack) hands.endBatch(); // so what is held in front of the arm is there to hide it
+        if (!BodyAura.shaderPack()) hands.endBatch(); // so what is held in front of the arm is there to hide it
         ITEM.flush();
         LAYER.flush(); // while the hand's own matrices are in place
-        if (pack) return; // finish() lays it over the pack's finished picture
-        draw(pt);
     }
 
-    /** Once the world is finished: the light of a hand that a shader pack drew along the way. */
-    static void finish(float pt) {
+    /**
+     * Last of all, once a shader pack and the great effects are done with the picture: they bend and split what lies
+     * behind the arm, and its light has to stay on the arm.
+     */
+    public static void finish(float pt) {
         if (LAYER.pending() || ITEM.pending()) draw(pt);
     }
 

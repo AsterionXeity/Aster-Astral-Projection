@@ -1,0 +1,61 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 100
+chat
+hud off
+look YAW PITCH
+cmd astral level set 10
+focus
+wait 30
+hud on
+cmd gamerule sendCommandFeedback true
+chat
+cmd astral
+wait 20
+shot NAMEa
+chat
+cmd astral stats
+wait 20
+shot NAMEb
+chat
+cmd astral settings
+wait 20
+shot NAMEc
+chat
+cmd astral get quasar.radius
+cmd astral set quasar.radius 20
+cmd astral reset quasar.radius
+cmd astral preset max
+cmd astral preset normal
+cmd astral flashing reduce
+cmd astral flashing normal
+cmd astral level add 1
+cmd astral stop
+wait 20
+shot NAMEd
+chat
+wheel
+wait 20
+shot NAMEe
+wheel off
+wait 10
+grim
+wait 14
+grim release
+shot NAMEf
+press 256
+wait 5
+close
+cmd gamerule sendCommandFeedback false
+say done NAME

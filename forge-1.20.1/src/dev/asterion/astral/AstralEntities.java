@@ -32,12 +32,32 @@ public final class AstralEntities {
     public static final RegistryObject<EntityType<BlackHoleEntity>> BLACK_HOLE = ENTITIES.register("black_hole",
             () -> EntityType.Builder.<BlackHoleEntity>of(BlackHoleEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
-                    .clientTrackingRange(12)
+                    .clientTrackingRange(32)
                     .updateInterval(1)
                     .fireImmune()
                     .noSave()
                     .noSummon()
                     .build("black_hole"));
+
+    public static final RegistryObject<EntityType<StarfallEntity>> STARFALL = ENTITIES.register("starfall",
+            () -> EntityType.Builder.<StarfallEntity>of(StarfallEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(16)
+                    .updateInterval(4)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("starfall"));
+
+    public static final RegistryObject<EntityType<MarvelEntity>> MARVEL = ENTITIES.register("marvel",
+            () -> EntityType.Builder.<MarvelEntity>of(MarvelEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("marvel"));
 
     public static final RegistryObject<EntityType<HoleDebrisEntity>> HOLE_DEBRIS = ENTITIES.register("hole_debris",
             () -> EntityType.Builder.<HoleDebrisEntity>of(HoleDebrisEntity::new, MobCategory.MISC)

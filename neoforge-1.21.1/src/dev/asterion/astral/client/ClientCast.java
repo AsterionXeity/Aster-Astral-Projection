@@ -136,6 +136,14 @@ public final class ClientCast {
         return new State(charge, surge, dep, arr, fade, glow, visible);
     }
 
+    /** 0..1: how far your own cast has gathered, -1 when you are not casting. */
+    static float charging(float pt) {
+        Minecraft mc = Minecraft.getInstance();
+        Cast c = mc.player == null || CASTS.isEmpty() ? null : CASTS.get(mc.player.getId());
+        if (c == null || c.start == Long.MIN_VALUE || c.depart >= 0 || c.arrive >= 0 || c.cancel >= 0) return -1.0F;
+        return state(c, now(pt)).charge;
+    }
+
     /** How far into the hover a caster is, 0..1: rising as the cast starts, sinking back as they arrive or give up. */
     private static float hover(Cast c, State s) {
         if (c.arrive >= 0) return 1.0F - smooth(0.1F, 0.8F, s.arrive);

@@ -1,0 +1,32 @@
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd astral stop
+calm
+cmd tp @s PX 150 PZ
+fly on
+look 60 20
+wait 40
+chat
+focus
+cast teleport
+wait 14
+shot NAMEa
+wait 25
+shot NAMEb
+clickdown use
+wait 5
+up use
+wait 50
+close
+cast project
+wait 12
+shot NAMEc
+wait 14
+shot NAMEd
+wait 60
+cast project
+wait 30
+shot NAMEe
+say done NAME

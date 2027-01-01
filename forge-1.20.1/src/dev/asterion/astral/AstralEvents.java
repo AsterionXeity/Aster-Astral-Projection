@@ -25,6 +25,7 @@ import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.TickEvent;
 
 /** Game-bus handlers that keep an intangible spirit from touching the world (and the world from touching it). */
@@ -233,6 +234,7 @@ public final class AstralEvents {
             AstralManager.onLogin(p);
             Telekinesis.onLogin(p);
             SkillTree.sync(p);
+            AstralNetwork.sendToPlayer(p, new AstralNetwork.TunePayload(Tune.all()));
         }
     }
 
@@ -256,7 +258,18 @@ public final class AstralEvents {
     }
 
     @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent e) {
+        if (e.phase == TickEvent.Phase.END) Ruin.tick(e.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onServerStarting(ServerAboutToStartEvent e) {
+        Tune.load();
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent e) {
+        Ruin.stopAll();
         AstralManager.shutdown(e.getServer());
         Telekinesis.shutdown(e.getServer());
     }
@@ -265,6 +278,7 @@ public final class AstralEvents {
     public static void onServerStopped(ServerStoppedEvent e) {
         AstralRegistry.SERVER.clear();
         Powers.clear();
+        Ruin.clear();
     }
 
     @SubscribeEvent

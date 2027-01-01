@@ -4,7 +4,9 @@ wait 40
 close
 cam 0
 fly off
+respawn
 cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
 cmd time set noon
 cmd kill @e[type=!player]
 cmd tp @s 2.5 200 0.5 0 0

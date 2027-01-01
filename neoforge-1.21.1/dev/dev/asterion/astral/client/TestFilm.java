@@ -31,7 +31,9 @@ final class TestFilm {
 
     // ------------------------------------------------------------------ the recorder
     private static ArrayBlockingQueue<ByteBuffer> queue, free;
+    private static final int W = 1280, H = 720;
     private static int w, h, taken, lost;
+    private static Gl.Picture small;
     private static long next;
     private static boolean on;
 
@@ -48,19 +50,19 @@ final class TestFilm {
             w = t.width;
             h = t.height;
             new File(OUT).mkdirs();
-            ProcessBuilder pb = new ProcessBuilder(FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", w + "x" + h, "-use_wallclock_as_timestamps", "1", "-i", "pipe:0",
-                    "-vf", "fps=30,vflip,scale=1280:720:flags=lanczos", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-an", OUT + name + ".mp4");
+            ProcessBuilder pb = new ProcessBuilder(FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-video_size", W + "x" + H, "-use_wallclock_as_timestamps", "1", "-i", "pipe:0",
+                    "-vf", "fps=30,vflip,format=nv12", "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "19", "-b:v", "0", "-an", OUT + name + ".mp4");
             pb.redirectErrorStream(true).redirectOutput(new File(OUT + name + ".log"));
             Process p = pb.start();
-            ArrayBlockingQueue<ByteBuffer> q = new ArrayBlockingQueue<>(8), f = new ArrayBlockingQueue<>(8);
-            for (int i = 0; i < 5; i++) f.add(BufferUtils.createByteBuffer(w * h * 4));
+            ArrayBlockingQueue<ByteBuffer> q = new ArrayBlockingQueue<>(20), f = new ArrayBlockingQueue<>(20);
+            for (int i = 0; i < 16; i++) f.add(BufferUtils.createByteBuffer(W * H * 4));
             queue = q;
             free = f;
             taken = lost = 0;
             next = System.nanoTime();
             long began = System.nanoTime();
             Thread th = new Thread(() -> {
-                byte[] bytes = new byte[w * h * 4];
+                byte[] bytes = new byte[W * H * 4];
                 try (OutputStream out = p.getOutputStream()) {
                     while (true) {
                         ByteBuffer b = q.take();
@@ -101,15 +103,23 @@ final class TestFilm {
             lost++;
             return;
         }
+        // made small on the graphics card: less to carry over, and the game runs on unhindered
+        if (small == null) {
+            small = new Gl.Picture(W, H, GL11.GL_RGBA8, GL11.GL_LINEAR);
+            GlStateManager._bindTexture(0);
+        }
         GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, t.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, small.fbo);
+        GL30.glBlitFramebuffer(0, 0, w, h, 0, 0, W, H, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, small.fbo);
         GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
         GL11.glPixelStorei(GL11.GL_PACK_ROW_LENGTH, 0);
         GL11.glPixelStorei(GL11.GL_PACK_SKIP_PIXELS, 0);
         GL11.glPixelStorei(GL11.GL_PACK_SKIP_ROWS, 0);
         b.clear();
-        GL11.glReadPixels(0, 0, w, h, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, b);
+        GL11.glReadPixels(0, 0, W, H, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, b);
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, t.frameBufferId);
-        b.position(0).limit(w * h * 4);
+        b.position(0).limit(W * H * 4);
         taken++;
         if (!queue.offer(b)) {
             free.offer(b);

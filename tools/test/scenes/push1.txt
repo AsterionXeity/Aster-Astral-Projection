@@ -1,0 +1,52 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd astral stop
+calm
+cmd astral preset normal
+cmd spreadplayers 5000 5000 0 30 false @s
+wait 80
+cmd execute at @s run fill ~-1 ~39 ~-1 ~1 ~39 ~1 glass
+cmd execute at @s run tp @s ~ ~40 ~
+wait 30
+hud off
+look 90 0
+focus
+say quasar blast 160 beam 40
+cmd astral set quasar.blast 160
+cmd astral set quasar.radius 40
+cmd astral cast quasar
+wait 130
+fps
+cmd astral cast quasar
+wait 50
+fps
+shot NAMEa
+wait 60
+fps
+cmd astral stats
+say end radius 700
+cmd astral preset normal
+cmd astral set end.radius 700
+focus
+cmd astral cast end
+wait 5
+cmd astral cast end
+wait 440
+fps
+wait 60
+fps
+shot NAMEb
+wait 200
+fps
+shot NAMEc
+hud on
+chat
+cmd gamerule sendCommandFeedback true
+cmd astral stats
+wait 20
+shot NAMEd
+say done NAME

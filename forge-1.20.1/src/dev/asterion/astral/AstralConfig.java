@@ -38,6 +38,12 @@ public final class AstralConfig {
     public static final ForgeConfigSpec.BooleanValue BH_TEAR_BLOCKS;
     public static final ForgeConfigSpec.DoubleValue BH_MAX_HARDNESS;
     public static final ForgeConfigSpec.BooleanValue BH_AFFECTS_PLAYERS;
+    public static final ForgeConfigSpec.BooleanValue STAR_ENABLED;
+    public static final ForgeConfigSpec.IntValue STAR_COUNT;
+    public static final ForgeConfigSpec.DoubleValue STAR_RADIUS;
+    public static final ForgeConfigSpec.DoubleValue STAR_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue STAR_FINAL_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue STAR_COST;
     public static final ForgeConfigSpec.BooleanValue MEDITATE;
     public static final ForgeConfigSpec.DoubleValue MEDITATE_REGEN;
     public static final ForgeConfigSpec.DoubleValue MEDITATE_PER_LEVEL;
@@ -56,6 +62,7 @@ public final class AstralConfig {
     public static final ForgeConfigSpec.BooleanValue POSSESSION;
     public static final ForgeConfigSpec.BooleanValue POSSESSION_ITEMS;
     public static final ForgeConfigSpec.BooleanValue DREAMS;
+    public static final ForgeConfigSpec.BooleanValue GREAT_POWERS;
     public static final ForgeConfigSpec.BooleanValue TELEPORT;
     public static final ForgeConfigSpec.DoubleValue TP_SIGHT_RANGE;
     public static final ForgeConfigSpec.IntValue TP_MAP_CHUNKS;
@@ -84,6 +91,10 @@ public final class AstralConfig {
     public static final ForgeConfigSpec.BooleanValue CAST_CAMERA;
     public static final ForgeConfigSpec.BooleanValue RIFT_VIEW, RIFT_VIEW_SHADERS;
     public static final ForgeConfigSpec.BooleanValue HOLE_BLOCKS;
+    public static final ForgeConfigSpec.BooleanValue FLIGHT_EFFECTS;
+    public static final ForgeConfigSpec.DoubleValue VFX_DENSITY;
+    public static final ForgeConfigSpec.DoubleValue SCREEN_SHAKE;
+    public static final ForgeConfigSpec.BooleanValue REDUCE_FLASHING;
     public static final ForgeConfigSpec.BooleanValue GRIMOIRE;
 
     static {
@@ -139,7 +150,7 @@ public final class AstralConfig {
                 .translation(key("tkCost")).defineInRange("focusCostMultiplier", 1.0, 0.0, 10.0);
         s.pop();
         s.push("gravity");
-        BH_ENABLED = s.comment("Whether players can open black holes (and, sneaking, white holes), in the body and as a spirit.")
+        BH_ENABLED = s.comment("Whether players can open black holes, in the body and as a spirit.")
                 .translation(key("bhEnabled")).define("holes", true);
         BH_RADIUS = s.comment("How far (in blocks) a hole reaches out.")
                 .translation(key("bhRadius")).defineInRange("reach", 16.0, 4.0, 48.0);
@@ -155,6 +166,18 @@ public final class AstralConfig {
                 .translation(key("bhMaxHardness")).defineInRange("maxHardness", 3.0, 0.0, 100.0);
         BH_AFFECTS_PLAYERS = s.comment("Whether holes pull and crush other players (only when PvP is on).")
                 .translation(key("bhAffectsPlayers")).define("affectsPlayers", true);
+        STAR_ENABLED = s.comment("Whether players can call a constellation down (the black hole key, sneaking): stars form in the sky and fall on their enemies.")
+                .translation(key("starEnabled")).define("starEnabled", true);
+        STAR_COUNT = s.comment("How many stars a constellation sends down before its last, great one.")
+                .translation(key("starCount")).defineInRange("starCount", 14, 3, 32);
+        STAR_RADIUS = s.comment("How far (in blocks) from where it is called a constellation finds enemies.")
+                .translation(key("starRadius")).defineInRange("starRadius", 12.0, 4.0, 32.0);
+        STAR_DAMAGE = s.comment("Damage of each falling star to the enemies where it lands (before skill).")
+                .translation(key("starDamage")).defineInRange("starDamage", 7.0, 0.0, 200.0);
+        STAR_FINAL_DAMAGE = s.comment("Damage of the last, great star to every enemy under the constellation (before skill).")
+                .translation(key("starFinalDamage")).defineInRange("starFinalDamage", 16.0, 0.0, 400.0);
+        STAR_COST = s.comment("Focus a constellation costs to call (out of 100, before the focus cost multiplier).")
+                .translation(key("starCost")).defineInRange("starCost", 45.0, 0.0, 100.0);
         s.pop();
         s.push("skill");
         MEDITATE = s.comment("Whether players can sit down and meditate (in the body) to gather focus.")
@@ -193,6 +216,8 @@ public final class AstralConfig {
                 .translation(key("possession")).define("possession", true);
         POSSESSION_ITEMS = s.comment("Whether the two trade inventories (hotbar, backpack, armour and offhand) for as long as it lasts. Astral pockets are never traded. Off: everyone keeps their own things.")
                 .translation(key("possessionItems")).define("possessionItems", true);
+        GREAT_POWERS = s.comment("Whether players can call down the quasar, pull stars from the sky and end the world. How large they are and whether they destroy anything: /astral settings.")
+                .translation(key("greatPowers")).define("greatPowers", true);
         DREAMS = s.comment("Whether a projecting player can enter the dream of a sleeping player near them. The night is not skipped while a dreamer has a visitor.")
                 .translation(key("dreams")).define("dreamWalking", true);
         s.pop();
@@ -256,6 +281,14 @@ public final class AstralConfig {
                 .translation(key("riftViewShaders")).define("riftViewShaders", true);
         HOLE_BLOCKS = c.comment("Whether your own black holes suck in blocks. Off: they still draw in creatures and loose items, but leave every block where it is. The power wheel and a key change it too.")
                 .translation(key("holeBlocks")).define("blackHoleTakesBlocks", true);
+        FLIGHT_EFFECTS = c.comment("The light, streaks, trails, screen effects and shock waves of flight, yours and others'. The power wheel, the grimoire and a key change it too.")
+                .translation(key("flightEffects")).define("flightEffects", true);
+        VFX_DENSITY = c.comment("How thick the mod's sparks and glitter fly: 1 is all of them, less spares a slow computer, more is for showing off.")
+                .translation(key("vfxDensity")).defineInRange("vfxDensity", 1.0, 0.1, 4.0);
+        SCREEN_SHAKE = c.comment("How hard great effects shake your view (0 = never).")
+                .translation(key("screenShake")).defineInRange("screenShake", 1.0, 0.0, 2.0);
+        REDUCE_FLASHING = c.comment("Bright flashes over the whole screen become weak, slow glows. Also: /astral flashing reduce.")
+                .translation(key("reduceFlashing")).define("reduceFlashing", false);
         GRIMOIRE = c.comment("The power wheel's key opens your grimoire: a book that floats over your hand, with every ability and what it does written in it. Off: the key opens the plain wheel and no book appears. (A controller always gets the wheel, with the book floating open beside it.)")
                 .translation(key("grimoire")).define("grimoire", true);
         c.pop();

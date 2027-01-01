@@ -4,7 +4,9 @@ wait 40
 close
 cam 0
 fly off
+respawn
 cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
 cmd time set noon
 cmd fill -18 199 -14 22 199 26 barrier
 cmd kill @e[type=!player]

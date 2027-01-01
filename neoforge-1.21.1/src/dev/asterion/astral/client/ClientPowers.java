@@ -136,18 +136,33 @@ public final class ClientPowers {
         float s = f.size();
         if (s < 1.0F) return;
         Vector3f w = f.direction().step();
-        for (int i = 0; i < 5; i++) {
+        for (int i = Vfx.n(16); i > 0; i--) {
             Vec3 d = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(s * Math.cbrt(r.nextDouble()) * 0.95);
-            double v = 0.12 + r.nextDouble() * 0.12;
-            GlitterFx.spawn(f.getX() + d.x, f.getY() + d.y, f.getZ() + d.z, w.x() * v, w.y() * v, w.z() * v,
+            double v = 0.16 + r.nextDouble() * 0.2;
+            GlitterFx.Glint g = GlitterFx.emit(f.getX() + d.x, f.getY() + d.y, f.getZ() + d.z, w.x() * v, w.y() * v, w.z() * v,
                     0.04F + r.nextFloat() * 0.05F, 14 + r.nextInt(14), 0.55F + r.nextFloat() * 0.25F, 0.55F, 1.0F, 0.4F);
+            if (i % 2 == 0) g.fly(1.0F, 0.0F).streak(2.4F).wander(0.0F);
+        }
+        // the pull made visible: rings of it passing through the field the way things fall
+        if (f.tickCount % 7 == 0) {
+            Vfx.ring(f.getX() - w.x() * s * 0.6, f.getY() - w.y() * s * 0.6, f.getZ() - w.z() * s * 0.6, s * 0.3F, s * 1.05F, s * 0.12F, 22, Vfx.DEEP, 0.4F).facing(w.x(), w.y(), w.z());
+            Vfx.ring(f.getX() + w.x() * s * 0.5, f.getY() + w.y() * s * 0.5, f.getZ() + w.z() * s * 0.5, s * 1.0F, s * 0.4F, s * 0.1F, 20, Vfx.VIOLET, 0.35F).facing(w.x(), w.y(), w.z()).hold();
         }
     }
 
     /** Sparks off a gate's rim. */
     private static void embers(RiftEntity g, RandomSource r) {
-        if (g.openNow < 0.5F || r.nextInt(g.joined() ? 2 : 5) != 0) return;
+        if (g.openNow < 0.5F) return;
         float a = r.nextFloat() * Mth.TWO_PI, y = g.facing() * Mth.DEG_TO_RAD;
+        if (g.joined() && r.nextInt(6) == 0) {
+            // a joined gate crackles: lightning runs a stretch of its rim
+            float b = a + 0.5F + r.nextFloat() * 0.9F;
+            double fx = Math.cos(y), fz = Math.sin(y);
+            Vfx.bolt(g.getX() + fx * Math.cos(a) * RiftEntity.HALF_W, g.getY() + RiftEntity.HALF_H + Math.sin(a) * RiftEntity.HALF_H, g.getZ() + fz * Math.cos(a) * RiftEntity.HALF_W,
+                    g.getX() + fx * Math.cos(b) * RiftEntity.HALF_W, g.getY() + RiftEntity.HALF_H + Math.sin(b) * RiftEntity.HALF_H, g.getZ() + fz * Math.cos(b) * RiftEntity.HALF_W,
+                    0.03F, 5, Vfx.VIOLET, 0.8F);
+        }
+        if (r.nextInt(g.joined() ? 1 : 3) != 0) return;
         double sx = Math.cos(a) * RiftEntity.HALF_W, sy = Math.sin(a) * RiftEntity.HALF_H;
         double nx = -Math.sin(y), nz = Math.cos(y), out = (r.nextDouble() - 0.3) * 0.05;
         GlitterFx.spawn(g.getX() + nz * sx, g.getY() + RiftEntity.HALF_H + sy, g.getZ() - nx * sx,

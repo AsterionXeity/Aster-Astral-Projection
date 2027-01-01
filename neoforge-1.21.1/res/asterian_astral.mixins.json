@@ -6,7 +6,7 @@
   "mixins": [
     "LivingEntityMixin",
     "PlayerMixin",
-    "ChunkMapMixin"
+    "ChunkMapMixin", "MinecraftServerMixin"
   ],
   "client": [
     "client.LevelRendererMixin",

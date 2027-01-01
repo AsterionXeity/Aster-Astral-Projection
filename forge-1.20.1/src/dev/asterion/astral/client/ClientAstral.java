@@ -146,6 +146,8 @@ public final class ClientAstral {
                 projectPending = 0;
                 if (old == null) {
                     AstralFx.enter();
+                    // seen as the veil opens again: the land answers in light, out from where your body lies
+                    ScreenFx.wave(info.body.x, info.body.y + 1.0, info.body.z, 150.0F, 90, Vfx.VIOLET, 1.1F);
                     chargeLocked = true;
                 } else if (old.physical != info.physical || old.etheric != info.etheric) {
                     AstralFx.planeShift();
@@ -156,6 +158,7 @@ public final class ClientAstral {
             AstralRegistry.CLIENT.remove(p.player());
             FlightAnimator.forget(p.player());
             if (local && old != null) {
+                ScreenFx.wave(old.body.x, old.body.y + 1.0, old.body.z, 90.0F, 60, Vfx.CYAN, 0.7F);
                 lastExit = mc.level != null ? mc.level.getGameTime() : -1;
                 AstralFx.exit(returnSentAge >= 0 || returnCountdown >= 0);
                 returnCountdown = -1;
@@ -324,6 +327,9 @@ public final class ClientAstral {
         ClientEsp.reset();
         ClientCast.reset();
         GlitterFx.reset();
+        Vfx.reset();
+        PlayerFx.reset();
+        ClientStarfall.reset();
         ClientFx.reset();
         SonicFx.reset();
         ClientPocket.reset();
@@ -476,6 +482,11 @@ public final class ClientAstral {
         AstralHum.tickAll(mc);
         EyeGlow.tick(mc);
         GlitterFx.tick(mc);
+        Vfx.tick(mc);
+        Spectacle.tick(mc);
+        ScreenFx.tick(mc);
+        ClientStarfall.tick(mc, pl);
+        PlayerFx.tick(mc);
         SonicFx.tick(mc);
 
         FlightAnimator.tick(mc);
@@ -502,6 +513,12 @@ public final class ClientAstral {
         TkFlight.preRender(e);
     }
 
+    /** The double is only a likeness: it never carries a name, whoever would draw one. */
+    @SubscribeEvent
+    public static void onNameTag(net.minecraftforge.client.event.RenderNameTagEvent e) {
+        if (e.getEntity() instanceof dev.asterion.astral.AstralDoubleEntity || AstralDoubleRenderer.isDouble(e.getEntity())) e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+    }
+
     @SubscribeEvent
     public static void onRenderPlayerPost(RenderPlayerEvent.Post e) {
         TkFlight.postRender(e);
@@ -517,12 +534,14 @@ public final class ClientAstral {
             e.setCanceled(true); // arms folded in meditation
             return;
         }
+        if (HoleHands.renderHand(e)) return; // both are round a black hole
         GrimoireLayer.renderHand(e);
         GhostRenderer.renderHand(e);
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent e) {
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) LEVEL_POSE.set(e.getPoseStack().last().pose());
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             SonicFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
             BodyAura.flush();
@@ -537,18 +556,28 @@ public final class ClientAstral {
                 ClientCast.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
                 GlitterFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
                 ClientFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
+                PlayerFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
                 ClientPowers.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());
                 ClientTeleport.renderMarker(e.getPoseStack(), e.getCamera(), e.getPartialTick());
             }
         } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            RiftView.renderLast(e.getPoseStack(), e.getCamera(), e.getPartialTick());
+            RiftView.renderLast(level(e), e.getCamera(), e.getPartialTick());
             BodyAura.finish(e.getPartialTick());
-            HandAura.finish(e.getPartialTick());
             if (RiftView.active()) return; // what follows belongs to your own view
-            ClientPocket.renderLast(e.getPoseStack(), e.getCamera(), e.getPartialTick());
-            StarTreeScreen.renderSky(e.getPoseStack(), e.getCamera(), e.getPartialTick());
-            AstralFx.upload(e.getCamera(), e.getPartialTick());
+            ClientPocket.renderLast(level(e), e.getCamera(), e.getPartialTick());
+            StarTreeScreen.renderSky(level(e), e.getCamera(), e.getPartialTick());
+            AstralFx.upload(e.getCamera(), e.getProjectionMatrix(), level(e).last().pose(), e.getPartialTick());
         }
+    }
+
+    private static final org.joml.Matrix4f LEVEL_POSE = new org.joml.Matrix4f();
+
+    /** How the level itself was seen this frame. */
+    private static com.mojang.blaze3d.vertex.PoseStack level(RenderLevelStageEvent e) {
+        com.mojang.blaze3d.vertex.PoseStack ps = new com.mojang.blaze3d.vertex.PoseStack();
+        ps.mulPoseMatrix(LEVEL_POSE);
+        ps.last().normal().set(LEVEL_POSE);
+        return ps;
     }
 
     /** Last of all, for controller mods that fill in the movement here themselves. */
@@ -595,6 +624,7 @@ public final class ClientAstral {
             e.setCanceled(true);
             return;
         }
+        if (ClientHoles.onClick(e)) return;
         if (ClientTelekinesis.onClick(e)) return;
         if (ClientPocket.onClick(e)) return;
         if (isLocalIntangible()) {
@@ -639,6 +669,16 @@ public final class ClientAstral {
         if (!flightPosed(p) || AstralDoubleRenderer.isDouble(p)) return;
         if (AstralRegistry.isAstral(p)) FlightAnimator.hangCape(p);
         else TkFlight.hangCape(p);
+    }
+
+    /** Great effects shake the view, whatever else is turning it. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCameraShake(ViewportEvent.ComputeCameraAngles e) {
+        float[] s = ScreenFx.shakeAngles((float) e.getPartialTick());
+        if (s == null) return;
+        e.setYaw(e.getYaw() + s[0]);
+        e.setPitch(e.getPitch() + s[1]);
+        e.setRoll(e.getRoll() + s[2]);
     }
 
     @SubscribeEvent
@@ -694,6 +734,11 @@ public final class ClientAstral {
         e.setNewFovModifier(easeFlightFov(e.getPlayer(), e.getNewFovModifier(), !Float.isNaN(tk)));
         float k = AstralFx.fovScale() * ClientTeleport.fovScale(1.0F);
         if (k != 1.0F) e.setNewFovModifier(e.getNewFovModifier() * k);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onKickFov(ViewportEvent.ComputeFov e) {
+        if (e.usedConfiguredFov()) e.setFOV(Lumen.fov(e.getFOV()));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

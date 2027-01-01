@@ -1,0 +1,16 @@
+close
+cmd gamemode creative
+cmd astral stop
+cmd astral level set 50
+cmd astral preset max
+fly on
+cmd tp @s PX 190 PZ
+wait 20
+focus
+cmd astral cast black_hole 15
+wait 60
+cmd astral cast black_hole
+wait 330
+hole before-quitting
+cmd astral status
+say done NAME

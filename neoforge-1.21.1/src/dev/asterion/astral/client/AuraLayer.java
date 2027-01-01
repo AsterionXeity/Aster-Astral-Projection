@@ -36,6 +36,8 @@ final class AuraLayer {
     private final boolean figures;
     /** For figures: how much of them is seen through whatever stands in front, and how much nearer that has to be. */
     private float through = 0.6F, slack = 0.005F;
+    /** How strongly the light runs over the shape itself. */
+    private float inner;
     private final Map<ResourceLocation, RenderType> types = new HashMap<>();
     private final Set<RenderType> own = Collections.newSetFromMap(new IdentityHashMap<>());
     private PostChain chain;
@@ -90,6 +92,13 @@ final class AuraLayer {
         AuraLayer made = new AuraLayer(name, 0.0F, true);
         made.through = 0.0F;
         made.slack = 0.002F;
+        return made;
+    }
+
+    /** A layer for your own arm: the light also runs over it, not only around it. */
+    static AuraLayer ofArm(String name, float reach) {
+        AuraLayer made = new AuraLayer(name, reach);
+        made.inner = 1.0F;
         return made;
     }
 
@@ -180,6 +189,7 @@ final class AuraLayer {
             fx.safeGetUniform("Hue").set(hue);
             fx.safeGetUniform("Edges").set(edges);
             fx.safeGetUniform("Reach").set(reach);
+            fx.safeGetUniform("Inner").set(inner);
             fx.safeGetUniform("Through").set(through);
             fx.safeGetUniform("Slack").set(slack);
             fx.safeGetUniform("Hand").set(RiftView.active() ? 0.0F : 1.0F);

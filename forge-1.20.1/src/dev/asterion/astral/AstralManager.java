@@ -444,7 +444,7 @@ public final class AstralManager {
         p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
         p.teleportTo(level, o.pos.x, o.pos.y, o.pos.z, o.yRot, 0.0F);
-        Fx.send(level, Fx.PROJECT_IN, o.pos.x, o.pos.y, o.pos.z, 0.0F);
+        Fx.send(level, Fx.POSSESS, o.pos.x, o.pos.y, o.pos.z, 0.0F);
         level.playSound(null, o.pos.x, o.pos.y, o.pos.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.0F, 0.8F);
         level.playSound(null, o.pos.x, o.pos.y, o.pos.z, SoundEvents.SOUL_ESCAPE, SoundSource.PLAYERS, 1.2F, 0.5F);
         ServerPlayer owner = p.server.getPlayerList().getPlayer(hostId);

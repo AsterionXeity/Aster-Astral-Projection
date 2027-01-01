@@ -1,0 +1,66 @@
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd astral stop
+calm
+cmd tp @s PX 200 PZ
+fly on
+look 60 5
+wait 110
+chat
+hud on
+key hotbar.3
+focus
+wait 20
+down teleport
+wait 18
+shot NAMEa
+up teleport
+wait 50
+close
+focus
+cmd astral cast quasar
+wait 45
+shot NAMEb
+cmd astral stop
+wait 40
+down project
+wait 20
+shot NAMEc
+up project
+wait 30
+cmd astral stop
+focus
+fly on
+wait 30
+shot NAMEd
+down forward
+down sprint
+wait 30
+shot NAMEe
+up sprint
+up forward
+wait 15
+cmd time set 18000
+wait 30
+shot NAMEf
+cmd time set 6000
+focus
+look 60 30
+cmd astral cast black_hole 8
+wait 20
+cmd astral cast black_hole
+wait 300
+hole t15
+fps
+wait 500
+hole t40
+shot NAMEg
+wait 700
+hole t75
+shot NAMEh
+fps
+wait 500
+hole t100
+say done NAME

@@ -1,0 +1,35 @@
+close
+holes on
+cam 0
+cmd gamemode creative
+cmd astral stop
+calm
+cmd time set 6000
+cmd spreadplayers PX PZ 0 30 false @s
+wait 60
+look YAW 25
+focus
+hole before
+clickdown attack
+wait 15
+hole w1
+wait 15
+hole w2
+wait 15
+hole w3
+up attack
+wait 15
+hole t1
+wait 20
+hole t2
+wait 20
+hole t3
+clickdown attack
+wait 2
+up attack
+wait 45
+hole c1
+wait 40
+hole c2
+holes off
+say done NAME

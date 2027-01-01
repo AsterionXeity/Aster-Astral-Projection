@@ -1,0 +1,41 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd tp @s PX 210 PZ
+wait 40
+chat
+hud on
+look 60 10
+key hotbar.3
+wait 10
+shot NAMEa
+fly on
+wait 30
+shot NAMEb
+down forward
+wait 25
+shot NAMEc
+down sprint
+wait 40
+shot NAMEd
+up sprint
+up forward
+wait 30
+tk on
+wait 20
+shot NAMEe
+tk off
+wait 20
+cam 1
+wait 25
+shot NAMEf
+cam 0
+wait 5
+shot NAMEg
+say done NAME

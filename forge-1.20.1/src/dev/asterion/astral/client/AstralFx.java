@@ -2,6 +2,7 @@ package dev.asterion.astral.client;
 
 import dev.asterion.astral.AstralConfig;
 import dev.asterion.astral.AstralProjection;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import java.lang.reflect.Field;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -18,11 +19,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 /**
- * The astral screen effect: a rift whose ragged, chromatic rim sweeps in from the screen edges onto a
- * see-through starry void when you leave your body, and opens back out when you return. While projecting
- * the void lingers at the edges and creeps inward as the cord strains.
+ * The astral screen effect: a veil of woven light that sweeps in from the screen edges when you leave your
+ * body, stars rushing past, down to one star, and opens back out when you return. While projecting it hangs
+ * round the border with the starry void behind it, and closes inward as the cord strains.
  *
  * Values animate per tick through queued segments; the post shader reads them as uniforms each frame.
  */
@@ -222,7 +224,7 @@ public final class AstralFx {
         GameRenderer gr = mc.gameRenderer;
         PostChain chain = gr.currentEffect();
         boolean ours = chain != null && SHADER.toString().equals(chain.getName());
-        boolean want = effectsWanted() && (astral || animating() || ClientTeleport.active() || ClientHoles.lensWanted());
+        boolean want = effectsWanted() && (astral || animating() || ClientTeleport.active() || ClientHoles.lensWanted() || ScreenFx.wanted());
         if (want && chain == null) {
             gr.loadEffect(SHADER);
             if (gr.currentEffect() == null) {
@@ -253,17 +255,31 @@ public final class AstralFx {
         strength = strengthO = 1.0F;
         astral = physical = etheric = false;
         loadFailed = false;
+        ScreenFx.reset();
         if (mc != null && mc.gameRenderer != null && shaderRunning()) mc.gameRenderer.shutdownEffect();
     }
 
     // ------------------------------------------------------------------ per frame
 
-    static void upload(Camera camera, float pt) {
+    private static final Matrix4f INV = new Matrix4f();
+
+    /**
+     * Before the hand is drawn, which wipes the depth of the world: keeps that depth for the screen shader, and tells it
+     * all it needs to know this frame.
+     */
+    static void upload(Camera camera, Matrix4f projection, Matrix4f view, float pt) {
+        Lumen.world(camera, projection, view, pt);
         Minecraft mc = Minecraft.getInstance();
         PostChain chain = mc.gameRenderer.currentEffect();
         if (chain == null || mc.level == null || !SHADER.toString().equals(chain.getName())) return;
         List<?> passes = passes(chain);
         if (passes == null) return;
+        RenderTarget main = mc.getMainRenderTarget(), keep = chain.getTempTarget("keep");
+        if (keep != null) {
+            keep.copyDepthFrom(main);
+            main.bindWrite(false);
+        }
+        INV.set(projection).mul(view).invert();
         float h = Mth.lerp(pt, holeO, hole);
         float v = Mth.lerp(pt, voidAO, voidA) * (float) (double) AstralConfig.VOID_OPACITY.get();
         // the grey, outlined look is for the world: the pocket realm keeps its own colours
@@ -290,6 +306,9 @@ public final class AstralFx {
             fx.safeGetUniform("Strength").set(Mth.lerp(pt, strengthO, strength));
             fx.safeGetUniform("Warp").set(ClientTeleport.warp(pt));
             fx.safeGetUniform("Lens").set(lens[0], lens[1], lens[2], lens[3]);
+            ScreenFx.upload(fx, camera, pt);
+            float shown = StarTreeScreen.showing() ? 0.0F : 1.0F - ClientPocket.covering(pt);
+            ScreenFx.uploadHeavens(fx, camera, INV, m * Mth.lerp(pt, strengthO, strength), shown, pt);
         }
     }
 

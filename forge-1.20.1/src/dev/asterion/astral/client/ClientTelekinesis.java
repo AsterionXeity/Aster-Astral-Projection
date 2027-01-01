@@ -299,7 +299,7 @@ public final class ClientTelekinesis {
     /** A rippling, fresnel-lit bubble around every player holding up a shield. */
     static void renderShields(PoseStack ps, Camera cam, float pt) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || FLAGS.isEmpty()) return;
+        if (mc.level == null || FLAGS.isEmpty() || Lumen.works()) return;
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer vc = null;
         Matrix4f m = ps.last().pose();
@@ -314,6 +314,11 @@ public final class ClientTelekinesis {
             sphere(vc, m, c, camPos, 1.45F, time);
         }
         if (vc != null) buffers.endBatch(AstralRenderTypes.CORD);
+    }
+
+    /** What a player's mind is doing (bits of {@link Telekinesis}). */
+    static int flags(Player p) {
+        return FLAGS.getOrDefault(p.getUUID(), 0);
     }
 
     private static void sphere(VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 cam, float radius, float time) {

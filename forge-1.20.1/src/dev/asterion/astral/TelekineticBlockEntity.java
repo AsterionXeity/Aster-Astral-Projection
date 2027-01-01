@@ -260,6 +260,7 @@ public class TelekineticBlockEntity extends Entity {
         }
         level.levelEvent(2001, BlockPos.containing(at), Block.getId(state));
         Fx.send(level, Fx.TK_SHATTER, at.x, at.y, at.z, 0.0F);
+        Marvels.crater(level, owner instanceof ServerPlayer sp ? sp : null, at, Tune.THROW_BLAST.get());
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.35F, 1.7F);
         discard();
     }

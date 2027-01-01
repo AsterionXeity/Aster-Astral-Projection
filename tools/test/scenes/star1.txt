@@ -1,0 +1,69 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doTileDrops false
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 100
+cmd execute at @s run fill ~-1 ~UP ~-1 ~1 ~UP ~1 glass
+wait 2
+cmd execute at @s run tp @s ~ ~UQ ~
+fly off
+wait 40
+chat
+hud off
+look YAW PITCH
+cmd astral level set 10
+focus
+wait 30
+rec NAME
+look YAW -30
+cmd astral cast star
+wait 22
+shot NAMEa
+wait 14
+shot NAMEb
+look YAW -48
+wait 30
+shot NAMEc
+wait 60
+shot NAMEd
+fps
+wait 90
+shot NAMEe
+look YAW 26
+wait 10
+cmd astral cast star
+wait 4
+shot NAMEf
+wait 8
+shot NAMEg
+wait 6
+shot NAMEh
+wait 6
+shot NAMEi
+wait 10
+shot NAMEj
+wait 20
+shot NAMEk
+wait 50
+shot NAMEl
+wait 100
+rec off
+cmd time set 6000
+wait 20
+cmd execute at @s run tp @s ~ ~40 ~
+fly on
+look YAW 50
+wait 60
+shot NAMEz
+fps
+hud on
+say done NAME

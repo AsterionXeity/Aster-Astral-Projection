@@ -1,0 +1,60 @@
+close
+holes on
+cam 1
+respawn
+cmd gamemode creative
+cmd astral stop
+calm
+cmd time set 6000
+cmd tp @s PX 140 PZ
+look YAW 20
+fly on
+wait 30
+focus
+clickdown attack
+wait 40
+down forward
+down sprint
+wait 30
+hole boosting
+shot NAMEa
+wait 30
+shot NAMEb
+up forward
+up sprint
+up attack
+wait 12
+hole thrown-in-flight
+wait 20
+cmd astral stop
+clickdown attack
+wait 2
+up attack
+wait 40
+look YAW -70
+focus
+clickdown attack
+wait 30
+up attack
+wait 40
+hole at-the-sky
+clickdown attack
+wait 2
+up attack
+wait 40
+look YAW 90
+focus
+clickdown attack
+wait 30
+up attack
+wait 20
+hole at-my-feet
+clickdown attack
+wait 2
+up attack
+wait 45
+fly off
+hole end
+fps
+holes off
+say done NAME

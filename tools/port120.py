@@ -22,7 +22,9 @@ DERIVED = [
     'client/ClientTelekinesis.java', 'client/TelekineticBlockRenderer.java', 'client/SolidView.java', 'client/TkFlight.java',
     'Teleport.java', 'client/ClientTeleport.java', 'client/TeleportMapScreen.java', 'client/ClientEsp.java', 'client/ClientCast.java', 'client/TeleportSkyScreen.java', 'client/GlitterFx.java', 'Fx.java', 'client/ClientFx.java', 'client/SonicFx.java',
     'Pocket.java', 'client/ClientPocket.java', 'client/PocketSky.java',
-    'BlackHoleEntity.java', 'HoleDebrisEntity.java', 'BlackHoles.java', 'client/BlackHoleRenderer.java', 'client/HoleDebrisRenderer.java', 'client/ClientHoles.java',
+    'Tune.java', 'Ruin.java', 'Blast.java', 'Marvels.java', 'MarvelEntity.java', 'client/Gl.java', 'client/Ground.java', 'client/Motes.java', 'client/Rubble.java', 'client/Swarm.java', 'client/Lumen.java',
+    'client/Spectacle.java', 'client/Mantle.java', 'client/MarvelRenderer.java',
+    'BlackHoleEntity.java', 'HoleDebrisEntity.java', 'BlackHoles.java', 'client/BlackHoleRenderer.java', 'client/HoleDebrisRenderer.java', 'client/ClientHoles.java', 'client/HoleHands.java',
     'Skill.java', 'client/AuraOutline.java', 'client/CastThread.java', 'client/HandAura.java', 'client/BodyAura.java', 'client/AuraLayer.java', 'client/EyeGlow.java',
     'SkillTree.java', 'Powers.java', 'GravityShift.java', 'GravityFieldEntity.java', 'Rifts.java', 'RiftEntity.java',
     'AstralDoubleEntity.java', 'Doubles.java', 'Mending.java', 'Dreams.java',
@@ -30,6 +32,7 @@ DERIVED = [
     'client/GravityFieldRenderer.java', 'client/AstralDoubleRenderer.java', 'AstralSounds.java', 'client/AstralHum.java',
     'client/Steering.java', 'client/Pad.java', 'RiftLand.java', 'client/FarLand.java',
     'client/GrimoireModel.java', 'client/GrimoireLayer.java', 'client/GrimoireScreen.java', 'client/GrimoireNotes.java',
+    'StarfallEntity.java', 'Starfall.java', 'client/Vfx.java', 'client/ScreenFx.java', 'client/ClientStarfall.java', 'client/StarfallRenderer.java', 'client/PlayerFx.java',
 ]
 
 BULK = [
@@ -51,6 +54,27 @@ BULK = [
 
 # per file: (old, new) pairs that must each match
 SPECIFIC = {
+    'MarvelEntity.java': [
+        ('getAddEntityPacket(net.minecraft.server.level.ServerEntity se)', 'getAddEntityPacket()'),
+        ('ClientboundAddEntityPacket(this, se, ', 'ClientboundAddEntityPacket(this, '),
+        ('defineSynchedData(SynchedEntityData.Builder builder)', 'defineSynchedData()'),
+        ('        builder.define(KIND, 0);\n        builder.define(PHASE, 0);\n        builder.define(SINCE, 0);\n        builder.define(AGE, 0);\n        builder.define(SIZE, 1.0F);\n        builder.define(CHARGE, 0.0F);\n        builder.define(AIM, ',
+         '        entityData.define(KIND, 0);\n        entityData.define(PHASE, 0);\n        entityData.define(SINCE, 0);\n        entityData.define(AGE, 0);\n        entityData.define(SIZE, 1.0F);\n        entityData.define(CHARGE, 0.0F);\n        entityData.define(AIM, '),
+    ],
+    'client/Ground.java': [
+        ('net.minecraft.world.level.chunk.status.ChunkStatus', 'net.minecraft.world.level.chunk.ChunkStatus'),
+    ],
+    'StarfallEntity.java': [
+        ('getAddEntityPacket(net.minecraft.server.level.ServerEntity se)', 'getAddEntityPacket()'),
+        ('ClientboundAddEntityPacket(this, se, ', 'ClientboundAddEntityPacket(this, '),
+        ('defineSynchedData(SynchedEntityData.Builder builder)', 'defineSynchedData()'),
+        ('        builder.define(RADIUS, 12.0F);\n        builder.define(HEIGHT, 30.0F);\n        builder.define(STARS, 9);\n        builder.define(SHAPE, 0);',
+         '        entityData.define(RADIUS, 12.0F);\n        entityData.define(HEIGHT, 30.0F);\n        entityData.define(STARS, 9);\n        entityData.define(SHAPE, 0);'),
+    ],
+    'client/Vfx.java': [
+        ('vc.addVertex(m, x, y, z).setColor(r, g, b, a);', 'vc.vertex(m, x, y, z).color(r, g, b, a).endVertex();'),
+        ('vc.addVertex(m, x, y, z).setUv(u, w).setColor(r, g, b, a);', 'vc.vertex(m, x, y, z).uv(u, w).color(r, g, b, a).endVertex();'),
+    ],
     'RiftLand.java': [
         ('p.connection.send(new ClientboundForgetLevelChunkPacket(new ChunkPos(at)));', 'p.connection.send(new ClientboundForgetLevelChunkPacket(ChunkPos.getX(at), ChunkPos.getZ(at)));'),
         ('return p.getChunkTrackingView().contains(ChunkPos.getX(at), ChunkPos.getZ(at));',
@@ -87,6 +111,8 @@ SPECIFIC = {
         ('import net.minecraftforge.event.entity.living.LivingIncomingDamageEvent;', 'import net.minecraftforge.event.entity.living.LivingAttackEvent;'),
         ('import net.minecraftforge.event.entity.player.ItemEntityPickupEvent;', 'import net.minecraftforge.event.entity.player.EntityItemPickupEvent;'),
         ('import net.minecraftforge.event.tick.PlayerTickEvent;', 'import net.minecraftforge.event.TickEvent;'),
+        ('import net.minecraftforge.event.tick.ServerTickEvent;\n', ''),
+        ('    public static void onServerTick(ServerTickEvent.Post e) {\n        Ruin.tick(e.getServer());', '    public static void onServerTick(TickEvent.ServerTickEvent e) {\n        if (e.phase == TickEvent.Phase.END) Ruin.tick(e.getServer());'),
         ("""    public static void onPlayerTick(PlayerTickEvent.Post e) {
         if (e.getEntity() instanceof ServerPlayer p) {""", """    public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer p) {"""),
@@ -102,12 +128,28 @@ SPECIFIC = {
         ('e.setNewAboutToBeSetTarget(', 'e.setNewTarget('),
     ],
     'client/ClientAstral.java': [
-        ('RiftView.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'RiftView.renderLast(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
+        # Forge 1.20.1 hands over the projection as the pose once the level is done, so the level's own is kept from the stage before
+        ("""    public static void onRenderLevel(RenderLevelStageEvent e) {
+""", """    public static void onRenderLevel(RenderLevelStageEvent e) {
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) LEVEL_POSE.set(e.getPoseStack().last().pose());
+"""),
+        ("""    /** Last of all, for controller mods""", """    private static final org.joml.Matrix4f LEVEL_POSE = new org.joml.Matrix4f();
+
+    /** How the level itself was seen this frame. */
+    private static com.mojang.blaze3d.vertex.PoseStack level(RenderLevelStageEvent e) {
+        com.mojang.blaze3d.vertex.PoseStack ps = new com.mojang.blaze3d.vertex.PoseStack();
+        ps.mulPoseMatrix(LEVEL_POSE);
+        ps.last().normal().set(LEVEL_POSE);
+        return ps;
+    }
+
+    /** Last of all, for controller mods"""),
+        ('e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);', 'e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);'),
+        ('RiftView.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'RiftView.renderLast(level(e), e.getCamera(), e.getPartialTick());'),
         ('BodyAura.finish(e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'BodyAura.finish(e.getPartialTick());'),
-        ('HandAura.finish(e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'HandAura.finish(e.getPartialTick());'),
         ('ClientPowers.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'ClientPowers.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
-        ('StarTreeScreen.renderSky(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'StarTreeScreen.renderSky(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
-        ('ClientPocket.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'ClientPocket.renderLast(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
+        ('StarTreeScreen.renderSky(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'StarTreeScreen.renderSky(level(e), e.getCamera(), e.getPartialTick());'),
+        ('ClientPocket.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'ClientPocket.renderLast(level(e), e.getCamera(), e.getPartialTick());'),
         ('import net.minecraftforge.client.event.ClientTickEvent;\n', ''),
         ('import net.minecraftforge.client.event.RenderGuiLayerEvent;', 'import net.minecraftforge.client.event.RenderGuiOverlayEvent;'),
         ('import net.neoforged.neoforge.client.gui.VanillaGuiLayers;',
@@ -133,13 +175,15 @@ SPECIFIC = {
         Minecraft mc"""),
         ('CordRenderer.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
          'CordRenderer.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
-        ('AstralFx.upload(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'AstralFx.upload(e.getCamera(), e.getPartialTick());'),
+        ('AstralFx.upload(e.getCamera(), e.getProjectionMatrix(), e.getModelViewMatrix(), e.getPartialTick().getGameTimeDeltaPartialTick(false));', 'AstralFx.upload(e.getCamera(), e.getProjectionMatrix(), level(e).last().pose(), e.getPartialTick());'),
         ('ClientTelekinesis.renderShields(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
          'ClientTelekinesis.renderShields(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
         ('ClientCast.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
          'ClientCast.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
         ('ClientFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
          'ClientFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
+        ('PlayerFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
+         'PlayerFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
         ('SonicFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
          'SonicFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick());'),
         ('GlitterFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));',
@@ -256,11 +300,19 @@ SPECIFIC = {
         ("""    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(SIZE, 0.0F);
         builder.define(REACH, 16.0F);
-        builder.define(WHITE, false);
+        builder.define(FULL, BLACK_SIZE);
+        builder.define(PHASE, OPEN);
+        builder.define(CHARGE, 0.0F);
+        builder.define(HOLDER, -1);
+        builder.define(BLAST, 0.0F);
     }""", """    protected void defineSynchedData() {
         entityData.define(SIZE, 0.0F);
         entityData.define(REACH, 16.0F);
-        entityData.define(WHITE, false);
+        entityData.define(FULL, BLACK_SIZE);
+        entityData.define(PHASE, OPEN);
+        entityData.define(CHARGE, 0.0F);
+        entityData.define(HOLDER, -1);
+        entityData.define(BLAST, 0.0F);
     }"""),
     ],
     'HoleDebrisEntity.java': [
@@ -433,10 +485,6 @@ SPECIFIC = {
                 .uv2(LightTexture.FULL_BRIGHT).normal(ps.last().normal(), 0.0F, 1.0F, 0.0F).endVertex();"""),
         ('        return skinOf(e).texture();', """        PlayerInfo info = infoOf(e);
         return info != null ? info.getSkinLocation() : DefaultPlayerSkin.getDefaultSkin(skinId(e));"""),
-    ],
-    'client/AstralDoubleRenderer.java': [
-        ('renderNameTag(e, e.getDisplayName(), ps, buffers, light, pt);',
-         'renderNameTag(e, e.getDisplayName(), ps, buffers, light);'),
     ],
 }
 

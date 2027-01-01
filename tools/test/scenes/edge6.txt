@@ -1,0 +1,30 @@
+close
+cam 0
+respawn
+wait 20
+holes off
+cmd gamemode creative
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 60
+cmd astral level set 10
+focus
+look YAW 20
+cast project
+wait 60
+holes on
+wait 5
+clickdown attack
+wait 40
+hole projecting
+shot NAMEa
+up attack
+wait 20
+hole projecting-thrown
+shot NAMEb
+cast project
+wait 40
+cmd astral stop
+holes off
+say done NAME

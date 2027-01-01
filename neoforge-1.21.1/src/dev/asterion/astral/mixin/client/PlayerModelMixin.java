@@ -56,9 +56,10 @@ public abstract class PlayerModelMixin {
         } else MeditationAnimator.pose(model, p, ageInTicks);
         dev.asterion.astral.client.ClientCast.pose(model, p, ageInTicks); // arms spread while casting a teleport
         dev.asterion.astral.client.GrimoireLayer.pose(model, p, ageInTicks); // a hand under the floating grimoire
+        dev.asterion.astral.client.HoleHands.pose(model, p, ageInTicks); // both hands round a black hole
         // a model pack (FA+Player) animates after this: note this mod's pose so it is laid back over the pack's
         if (MeditationAnimator.active(p) || dev.asterion.astral.client.ClientAstral.flightPosed(p) || dev.asterion.astral.client.ClientCast.posing(p)
-                || dev.asterion.astral.client.GrimoireLayer.posing(p)) {
+                || dev.asterion.astral.client.GrimoireLayer.posing(p) || dev.asterion.astral.client.HoleHands.posing(p)) {
             dev.asterion.astral.client.PoseStash.capture(model, p);
         } else {
             dev.asterion.astral.client.PoseStash.clear(p);

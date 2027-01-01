@@ -32,9 +32,9 @@ import org.lwjgl.glfw.GLFW;
  */
 final class GrimoireScreen extends Screen {
     private static final ResourceLocation TEX = AstralProjection.id("textures/gui/grimoire.png");
-    private static final int W = 320, H = 200, COLS = 4, CELL = 26;
+    private static final int W = 320, H = 200, COLS = 5, CELL = 26;
     private static final int INK = 0xFF2B2140, HEAD = 0xFF3A2C8C, FAINT = 0xFF75668C;
-    private static final int STARS = -1, BLOCKS = -2;
+    private static final int STARS = -1, BLOCKS = -2, FLIGHT_FX = -3;
     /** A page of notes: how wide its writing runs, and how many lines of it there are. */
     private static final int NOTE_W = 118, NOTE_LINES = 14;
 
@@ -51,6 +51,7 @@ final class GrimoireScreen extends Screen {
 
     private static final Entry[] ENTRIES = {
             Entry.key("flight", Items.ELYTRA, ClientTelekinesis.KEY_FLIGHT),
+            Entry.ask("flightfx", Items.PHANTOM_MEMBRANE, FLIGHT_FX, TkFlight.KEY_EFFECTS),
             Entry.key("telekinesis", Items.HEART_OF_THE_SEA, ClientTelekinesis.KEY_TK),
             new Entry("burst", new ItemStack(Items.FIRE_CHARGE), null, Telekinesis.CHARGE, ClientTelekinesis.KEY_TK, true),
             Entry.key("shield", Items.SHIELD, ClientTelekinesis.KEY_SHIELD),
@@ -60,6 +61,9 @@ final class GrimoireScreen extends Screen {
             Entry.ask("gravity", Items.FEATHER, Powers.GRAVITY, ClientPowers.KEYS[2]),
             Entry.key("hole", Items.CRYING_OBSIDIAN, ClientHoles.KEY_HOLE),
             Entry.ask("blocks", Items.GRASS_BLOCK, BLOCKS, ClientHoles.KEY_BLOCKS),
+            Entry.ask("star", Items.FIRE_CHARGE, Powers.STAR, null),
+            Entry.ask("quasar", Items.END_CRYSTAL, Powers.QUASAR, null),
+            Entry.ask("end", Items.DRAGON_EGG, Powers.END, null),
             Entry.key("project", Items.SOUL_LANTERN, ClientAstral.KEY_PROJECT),
             Entry.key("plane", Items.ECHO_SHARD, ClientAstral.KEY_PLANE),
             Entry.ask("double", Items.ARMOR_STAND, Powers.DOUBLE, ClientPowers.KEYS[3]),
@@ -118,6 +122,7 @@ final class GrimoireScreen extends Screen {
         else if (e.press != null) Pad.press(e.press, sneak, false);
         else if (e.action == STARS) mc.setScreen(new StarTreeScreen(mc.player));
         else if (e.action == BLOCKS) ClientHoles.toggleBlocks();
+        else if (e.action == FLIGHT_FX) TkFlight.toggleEffects();
         else ClientPowers.send(e.action, sneak ? 1.0F : 0.0F);
     }
 
@@ -337,7 +342,7 @@ final class GrimoireScreen extends Screen {
             return;
         }
 
-        int x0 = left + 35, y0 = top + 44;
+        int x0 = left + 23, y0 = top + 44;
         picked = -1;
         if (open >= 1.0F && !overNext) {
             int col = Math.floorDiv(mx - x0 + 1, CELL), row = Math.floorDiv(my - y0 + 1, CELL);
@@ -364,8 +369,8 @@ final class GrimoireScreen extends Screen {
             int y = lines(g, Component.translatable("grimoire.asterian_astral." + e.key), rx, top + 46, wide, INK) + 5;
             if (e.press == ClientTeleport.KEY_TELEPORT) {
                 y = lines(g, Component.translatable("grimoire.asterian_astral.way." + ClientTeleport.modeKey()), rx, y, wide, HEAD) + 5;
-            } else if (e.action == BLOCKS) {
-                y = lines(g, Component.translatable("grimoire.asterian_astral.now", ClientHoles.blocksName()), rx, y, wide, HEAD) + 5;
+            } else if (e.action == BLOCKS || e.action == FLIGHT_FX) {
+                y = lines(g, Component.translatable("grimoire.asterian_astral.now", e.action == BLOCKS ? ClientHoles.blocksName() : TkFlight.effectsName()), rx, y, wide, HEAD) + 5;
             }
             y = Math.max(y, top + 164);
             boolean set = e.shown != null && !e.shown.isUnbound();

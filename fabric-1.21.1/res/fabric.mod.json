@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "asterian_astral",
+  "version": "1.0.0",
+  "name": "Astral Projection",
+  "description": "Leave your body behind: astral projection, telekinesis, flight, black holes, quasars and falling stars.",
+  "authors": [
+    "AsterionVT"
+  ],
+  "license": "All rights reserved",
+  "icon": "asterian_astral_logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.asterion.astral.AstralProjection"
+    ],
+    "client": [
+      "dev.asterion.astral.client.AstralProjectionClient"
+    ]
+  },
+  "mixins": [
+    "asterian_astral.mixins.json",
+    "asterian_astral.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "accessWidener": "asterian_astral.accesswidener",
+  "suggests": {
+    "fzzy_config": ">=0.7.0",
+    "modmenu": "*"
+  }
+}

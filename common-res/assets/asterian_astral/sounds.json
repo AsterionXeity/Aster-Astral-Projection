@@ -19,5 +19,169 @@
     "sounds": [
       "asterian_astral:rift_pass"
     ]
+  },
+  "star_call": {
+    "subtitle": "subtitles.asterian_astral.star_call",
+    "sounds": [
+      {
+        "name": "asterian_astral:star_call",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "star_fall": {
+    "subtitle": "subtitles.asterian_astral.star_fall",
+    "sounds": [
+      {
+        "name": "asterian_astral:star_fall",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "star_impact": {
+    "subtitle": "subtitles.asterian_astral.star_impact",
+    "sounds": [
+      {
+        "name": "asterian_astral:star_impact",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "star_gather": {
+    "subtitle": "subtitles.asterian_astral.star_gather",
+    "sounds": [
+      {
+        "name": "asterian_astral:star_gather",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "star_great": {
+    "subtitle": "subtitles.asterian_astral.star_great",
+    "sounds": [
+      {
+        "name": "asterian_astral:star_great",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "hole_burst": {
+    "subtitle": "subtitles.asterian_astral.hole_burst",
+    "sounds": [
+      {
+        "name": "asterian_astral:hole_burst",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "quasar_gather": {
+    "subtitle": "subtitles.asterian_astral.quasar_gather",
+    "sounds": [
+      {
+        "name": "asterian_astral:quasar_gather",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "quasar_ignite": {
+    "subtitle": "subtitles.asterian_astral.quasar_ignite",
+    "sounds": [
+      {
+        "name": "asterian_astral:quasar_ignite",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "quasar_burn": {
+    "subtitle": "subtitles.asterian_astral.quasar_burn",
+    "sounds": [
+      {
+        "name": "asterian_astral:quasar_burn",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "quasar_collapse": {
+    "subtitle": "subtitles.asterian_astral.quasar_collapse",
+    "sounds": [
+      {
+        "name": "asterian_astral:quasar_collapse",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "nova": {
+    "subtitle": "subtitles.asterian_astral.nova",
+    "sounds": [
+      {
+        "name": "asterian_astral:nova",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "end_omen": {
+    "subtitle": "subtitles.asterian_astral.end_omen",
+    "sounds": [
+      {
+        "name": "asterian_astral:end_omen",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "end_wave": {
+    "subtitle": "subtitles.asterian_astral.end_wave",
+    "sounds": [
+      {
+        "name": "asterian_astral:end_wave",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "hole_pull": {
+    "subtitle": "subtitles.asterian_astral.hole_pull",
+    "sounds": [
+      {
+        "name": "asterian_astral:hole_pull",
+        "attenuation_distance": 260
+      }
+    ]
+  },
+  "block_rip": {
+    "subtitle": "subtitles.asterian_astral.block_rip",
+    "sounds": [
+      {
+        "name": "asterian_astral:block_rip1",
+        "attenuation_distance": 110
+      },
+      {
+        "name": "asterian_astral:block_rip2",
+        "attenuation_distance": 110
+      },
+      {
+        "name": "asterian_astral:block_rip3",
+        "attenuation_distance": 110
+      },
+      {
+        "name": "asterian_astral:block_rip4",
+        "attenuation_distance": 110
+      }
+    ]
+  },
+  "block_swallow": {
+    "subtitle": "subtitles.asterian_astral.block_swallow",
+    "sounds": [
+      {
+        "name": "asterian_astral:block_swallow1",
+        "attenuation_distance": 150
+      },
+      {
+        "name": "asterian_astral:block_swallow2",
+        "attenuation_distance": 150
+      },
+      {
+        "name": "asterian_astral:block_swallow3",
+        "attenuation_distance": 150
+      }
+    ]
   }
 }

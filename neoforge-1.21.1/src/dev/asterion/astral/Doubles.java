@@ -48,7 +48,6 @@ public final class Doubles {
         e.copyFrom(p);
         e.setItemSlot(EquipmentSlot.MAINHAND, p.getMainHandItem().copy());
         e.setItemSlot(EquipmentSlot.OFFHAND, p.getOffhandItem().copy());
-        e.setCustomName(Component.translatable("entity.asterian_astral.astral_double.named", p.getDisplayName()));
         double more = SkillTree.times(p, SkillTree.Star.MIRROR, 1.5);
         e.prepare((int) Math.round(25 * 20 * Skill.growth(p) * more), (float) (20.0 * Skill.power(p) * more));
         ACTIVE.put(p.getUUID(), e);
@@ -76,8 +75,7 @@ public final class Doubles {
         p.resetFallDistance();
         e.moveTo(a.x, a.y, a.z, yaw, 0.0F);
         for (Vec3 at : new Vec3[] {a, b}) {
-            Fx.send(level, Fx.TP_LINGER, at.x, at.y, at.z, 0.0F);
-            Fx.send(level, Fx.TK_PULL, at.x, at.y + 1.0, at.z, 0.0F);
+            Fx.send(level, Fx.SWAP, at.x, at.y, at.z, 0.0F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.9F, 1.3F);
         }
     }

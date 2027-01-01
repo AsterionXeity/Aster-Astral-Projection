@@ -1,0 +1,40 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.asterion.astral.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityMixin",
+    "ExperienceOrbMixin",
+    "ItemEntityMixin",
+    "LivingEntityHooks",
+    "MobMixin",
+    "PlayerHooks",
+    "PlayerListMixin",
+    "ServerEntityMixin",
+    "ServerPlayerGameModeMixin",
+    "ServerPlayerHooks"
+  ],
+  "client": [
+    "client.AbstractClientPlayerMixin",
+    "client.CameraTurn",
+    "client.EffectInstanceMixin",
+    "client.EntityRendererMixin",
+    "client.FogRendererMixin",
+    "client.GameRendererAccess",
+    "client.GameRendererHooks",
+    "client.GuiMixin",
+    "client.ItemInHandRendererHooks",
+    "client.KeyBindsScreenMixin",
+    "client.KeyMappingAccess",
+    "client.KeyMappingMixin",
+    "client.LevelRendererHooks",
+    "client.LocalPlayerMixin",
+    "client.MinecraftMixin",
+    "client.MouseHandlerMixin",
+    "client.PlayerRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

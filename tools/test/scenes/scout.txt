@@ -1,0 +1,88 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers 700 0 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout0
+pos 700 0
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers 0 900 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout1
+pos 0 900
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers 1500 1500 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout2
+pos 1500 1500
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers -1200 -300 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout3
+pos -1200 -300
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers 2500 -800 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout4
+pos 2500 -800
+close
+cam 0
+cmd gamemode creative
+cmd time set 6000
+cmd weather clear
+cmd spreadplayers -900 1800 0 30 false @s
+wait 80
+cmd execute at @s run tp @s ~ ~25 ~
+cam 0
+hud off
+look 90 15
+wait 60
+shot scout5
+pos -900 1800
+hud on
+say done NAME

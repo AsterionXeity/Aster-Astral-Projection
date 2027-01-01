@@ -1,0 +1,62 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd gamerule sendCommandFeedback false
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 80
+chat
+look YAW 4
+cmd astral level set 10
+focus
+fly on
+wait 5
+cmd tp @s ~ ~70 ~
+wait 10
+booms
+down forward
+down sprint
+wait 40
+booms
+up sprint
+up forward
+wait 20
+down forward
+down sprint
+wait 9
+shot NAMEa
+booms
+wait 40
+up sprint
+up forward
+wait 10
+down forward
+down sprint
+wait 5
+shot NAMEb
+booms
+sweep 170 0 250
+wait 40
+booms
+cam 1
+up sprint
+up forward
+wait 20
+down forward
+down sprint
+wait 9
+shot NAMEc
+booms
+wait 30
+fps
+up sprint
+up forward
+cam 0
+wait 20
+fly off
+say done NAME

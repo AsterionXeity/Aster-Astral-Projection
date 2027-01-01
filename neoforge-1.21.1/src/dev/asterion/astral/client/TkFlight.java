@@ -33,6 +33,8 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  */
 public final class TkFlight {
     /** Blocks per tick: cruising, and with sprint held. */
+    /** Whether you are boosting right now. */
+    static boolean boosting;
     static final double CRUISE = 0.6, BOOST = 3.6;
     /** The idle hover bob: radians per tick (about 4.5 s a cycle) and height in blocks. The camera rides it too. */
     private static final float BOB_RATE = 0.07F, BOB_HEIGHT = 0.08F;
@@ -50,6 +52,8 @@ public final class TkFlight {
     private static final Map<UUID, Motion> MOTION = new HashMap<>();
     private static final Set<Player> PUSHED = Collections.newSetFromMap(new IdentityHashMap<>());
     private static Vec3 vel = Vec3.ZERO;
+    /** Whether flight's light, streaks and shock waves show at all, on you and on others. Unset until chosen. */
+    public static final net.minecraft.client.KeyMapping KEY_EFFECTS = ClientPowers.key("flight_effects", net.neoforged.neoforge.client.settings.KeyModifier.NONE, org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN);
     private static boolean controlling;
     /** Ticks spent braking against the way you were going: the brakes come on gently, so the view is not yanked back. */
     private static int brakeTicks;
@@ -144,6 +148,7 @@ public final class TkFlight {
             return;
         }
         if (!control) {
+            boosting = false;
             liftTicks = 0;
             if (controlling) {
                 controlling = false;
@@ -172,7 +177,7 @@ public final class TkFlight {
         float fwd = in ? Steering.forward(pl, o) : 0;
         float strafe = in ? Steering.strafe(pl, o) : 0;
         float up = in ? Steering.rise(pl, o) : 0;
-        boolean boost = in && Steering.ahead(fwd, strafe) && (o.keySprint.isDown() || pl.isSprinting());
+        boolean boost = boosting = in && Steering.ahead(fwd, strafe) && (o.keySprint.isDown() || pl.isSprinting());
         float yaw = pl.getYRot() * Mth.DEG_TO_RAD;
         Vec3 left = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
         Vec3 want = pl.getLookAngle().scale(fwd).add(left.scale(strafe)).add(0, up, 0);
@@ -181,7 +186,7 @@ public final class TkFlight {
         pace = spirit != null ? AstralConfig.FLY_SPEED.get() / AstralConfig.FLY_SPEED.getDefault() : 1.0;
         want = want.scale((boost ? BOOST : CRUISE) * pace);
         brakeTicks = want.dot(vel) < 0.0 ? brakeTicks + 1 : 0;
-        vel = steer(vel, want, len < 0.01, boost, brakeTicks);
+        vel = follow(steer(vel, want, len < 0.01, boost, brakeTicks), vel, want, len < 0.01 || brakeTicks > 0);
         if (liftTicks > 0) {
             // takeoff: rise fast, then ease into a hover at the lift height (jump or sneak takes over)
             liftTicks--;
@@ -195,6 +200,19 @@ public final class TkFlight {
         if (spirit != null && spirit.range > 0) vel = easeToCord(pl.position().subtract(spirit.body), vel, spirit.range);
         if (vel.lengthSqr() < 1.0E-5) vel = Vec3.ZERO;
         pl.setDeltaMovement(vel);
+    }
+
+    /**
+     * Where you fly follows where you look within a few ticks, while the speed keeps its slow build-up and is not lost in
+     * a turn. Not when you turn back against the way you fly: then you brake.
+     */
+    private static Vec3 follow(Vec3 next, Vec3 now, Vec3 want, boolean not) {
+        double fast = now.length(), aim = want.length();
+        if (not || fast < 0.05 || aim < 0.01) return next;
+        Vec3 way = now.scale(1.0 / fast), to = want.scale(1.0 / aim);
+        Vec3 turned = way.lerp(to, Mth.lerp(Mth.clamp(way.dot(to) / 0.4, 0.0, 1.0), 0.3, 0.5));
+        double most = Math.max(next.length(), Math.min(fast, aim));
+        return turned.normalize().scale(most);
     }
 
     /** One tick of flight momentum: building up, letting go, and braking gently when turned against the way you fly. */
@@ -261,7 +279,23 @@ public final class TkFlight {
 
     // ------------------------------------------------------------------ animation (every flyer in sight)
 
+    static boolean effects() {
+        return AstralConfig.FLIGHT_EFFECTS.get();
+    }
+
+    static void toggleEffects() {
+        AstralConfig.FLIGHT_EFFECTS.set(!effects());
+        AstralConfig.FLIGHT_EFFECTS.save();
+        Minecraft.getInstance().gui.setOverlayMessage(net.minecraft.network.chat.Component.translatable("message.asterian_astral.flight.effects." + (effects() ? "on" : "off")).withStyle(st -> st.withColor(0xC9B6FF)), false);
+    }
+
+    /** Whether they show now, in a word. */
+    static net.minecraft.network.chat.Component effectsName() {
+        return net.minecraft.network.chat.Component.translatable("wheel.asterian_astral.flightfx." + (effects() ? "on" : "off"));
+    }
+
     static void tick(Minecraft mc) {
+        while (KEY_EFFECTS.consumeClick()) toggleEffects();
         if (mc.level == null) {
             MOTION.clear();
             return;

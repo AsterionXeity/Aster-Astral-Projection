@@ -1,0 +1,68 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 120
+chat
+hud on
+look 60 0
+key hotbar.3
+cmd astral level set 10
+focus
+wait 20
+holes on
+wait 8
+clickdown attack
+wait 90
+shot NAMEa
+wait 230
+shot NAMEb
+up attack
+holes off
+wait 2
+cmd astral stop
+wait 50
+focus
+cmd astral cast burst
+wait 18
+shot NAMEc
+wait 40
+focus
+cmd astral cast star
+wait 120
+shot NAMEd
+cmd astral stop
+wait 30
+focus
+cmd astral cast quasar
+wait 50
+shot NAMEe
+cmd astral stop
+wait 30
+focus
+down teleport
+wait 18
+shot NAMEf
+up teleport
+wait 40
+close
+fly off
+wait 30
+down project
+wait 20
+shot NAMEg
+up project
+wait 20
+cmd astral stop
+wait 20
+focus
+cmd astral cast constellation
+wait 40
+shot NAMEh
+say done NAME

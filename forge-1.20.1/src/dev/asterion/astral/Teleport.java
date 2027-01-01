@@ -190,6 +190,7 @@ public final class Teleport {
         p.resetFallDistance();
         // the light show itself is drawn by every client from the cast messages; this is only glitter lingering where they stood
         Fx.send(pd.level, Fx.TP_LINGER, from.x, from.y, from.z, 0.0F);
+        Fx.send(pd.level, Fx.TP_ARRIVE, to.x, to.y, to.z, 0.0F);
         cast(p, CAST_ARRIVE, from);
         pd.level.playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.7F, 1.6F);
         pd.level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, 1.5F);

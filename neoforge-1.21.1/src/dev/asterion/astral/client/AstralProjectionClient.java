@@ -41,6 +41,7 @@ public final class AstralProjectionClient {
         e.register(ClientAstral.KEY_POCKET);
         e.register(ClientHoles.KEY_HOLE);
         e.register(ClientHoles.KEY_BLOCKS);
+        e.register(TkFlight.KEY_EFFECTS);
         e.register(ClientTelekinesis.KEY_MEDITATE);
         e.register(ClientTelekinesis.KEY_TAKE);
         for (net.minecraft.client.KeyMapping k : ClientPowers.KEYS) e.register(k);
@@ -51,6 +52,8 @@ public final class AstralProjectionClient {
         e.registerEntityRenderer(AstralEntities.TK_BLOCK.get(), TelekineticBlockRenderer::new);
         e.registerEntityRenderer(AstralEntities.BLACK_HOLE.get(), BlackHoleRenderer::new);
         e.registerEntityRenderer(AstralEntities.HOLE_DEBRIS.get(), HoleDebrisRenderer::new);
+        e.registerEntityRenderer(AstralEntities.STARFALL.get(), StarfallRenderer::new);
+        e.registerEntityRenderer(AstralEntities.MARVEL.get(), MarvelRenderer::new);
         e.registerEntityRenderer(AstralEntities.GRAVITY_FIELD.get(), GravityFieldRenderer::new);
         e.registerEntityRenderer(AstralEntities.RIFT.get(), RiftRenderer::new);
         e.registerEntityRenderer(AstralEntities.DOUBLE.get(), AstralDoubleRenderer::new);

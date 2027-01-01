@@ -1,0 +1,9 @@
+close
+config
+modmenu
+wait 30
+shot NAMEa
+modmenu asterian_astral
+wait 30
+shot NAMEb
+say done NAME

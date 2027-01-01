@@ -1,0 +1,100 @@
+close
+cam 0
+respawn
+holes off
+cmd gamemode creative
+cmd gamerule sendCommandFeedback false
+cmd gamerule keepInventory true
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 60
+cmd astral level set 10
+focus
+look YAW 25
+clickdown attack
+wait 8
+up attack
+hole switched-off:none
+key hole
+wait 5
+hole switched-on:none
+clickdown attack
+wait 2
+up attack
+wait 12
+hole tapped:open
+wait 30
+clickdown attack
+wait 50
+hole same-press-only-collapses:none
+up attack
+wait 5
+focus
+clickdown attack
+wait 40
+hole charging:held
+key inventory
+wait 10
+hole behind-a-screen:held
+close
+wait 10
+hole still:held
+clickdown attack
+wait 10
+hole taken-again:held
+up attack
+wait 12
+hole thrown:open
+wait 20
+clickdown attack
+wait 2
+up attack
+wait 40
+hole collapsed:none
+focus
+clickdown attack
+wait 30
+clickdown use
+wait 2
+up use
+wait 8
+hole right-click:none
+up attack
+wait 5
+focus
+clickdown attack
+wait 30
+key hole
+wait 8
+hole key-while-held:none
+up attack
+clickdown attack
+wait 10
+up attack
+hole off-again:none
+cast hole
+wait 5
+focus
+clickdown attack
+wait 20
+hole from-the-wheel:held
+cmd gamemode spectator
+wait 10
+hole spectator:none
+up attack
+cmd gamemode creative
+wait 5
+focus
+clickdown attack
+wait 20
+cmd kill @s
+wait 20
+hole dead:none
+up attack
+respawn
+wait 20
+holes off
+fps
+say done NAME

@@ -119,10 +119,18 @@ public final class Skill {
         Telekinesis.skillChanged(p);
     }
 
+    /** For the command: gives (or takes) experience. */
+    static void addXp(ServerPlayer p, double amount) {
+        int was = level(p);
+        data(p).putDouble(KEY, Math.max(0.0, xp(p) + amount));
+        if (level(p) > was) leveled(p, level(p));
+        else Telekinesis.skillChanged(p);
+    }
+
     private static void leveled(ServerPlayer p, int level) {
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.6F);
-        Fx.send(p.serverLevel(), Fx.TK_FLIGHT, p.getX(), p.getY(), p.getZ(), 0.0F);
+        Fx.send(p.serverLevel(), Fx.LEVEL_UP, p.getX(), p.getY(), p.getZ(), 0.0F);
         AstralManager.feedback(p, Component.translatable("message.asterian_astral.skill.level_up", level, Math.round(cap(p))), 0xC9B6FF);
         Telekinesis.skillChanged(p);
     }

@@ -80,7 +80,9 @@ public final class TelekineticBlockRenderer extends EntityRenderer<TelekineticBl
             float r = c == -1 ? 1.0F : (c >> 16 & 255) / 255.0F;
             float g = c == -1 ? 1.0F : (c >> 8 & 255) / 255.0F;
             float b = c == -1 ? 1.0F : (c & 255) / 255.0F;
-            VertexConsumer vc = new TintedConsumer(buffers.getBuffer(Sheets.translucentCullBlockSheet()), 1.0F, 1.0F, 1.0F, alpha);
+            // over the finished world, as spirits are: a shader pack would leave out its clouds and fog behind anything see-through
+            VertexConsumer vc = BodyAura.figure(TextureAtlas.LOCATION_BLOCKS, 1.0F, 1.0F, 1.0F, alpha, 0.0F, 0.0F, 0.0F);
+            if (vc == null) vc = new TintedConsumer(buffers.getBuffer(Sheets.translucentCullBlockSheet()), 1.0F, 1.0F, 1.0F, alpha);
             mc.getBlockRenderer().getModelRenderer().renderModel(ps.last(), vc, state, model, r, g, b, lit, OverlayTexture.NO_OVERLAY);
         }
         ps.popPose();

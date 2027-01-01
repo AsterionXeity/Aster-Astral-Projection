@@ -1,0 +1,24 @@
+close
+cam 1
+respawn
+cmd gamemode creative
+cmd effect give @s minecraft:instant_health 1 10
+cmd time set 6000
+cmd astral stop
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 100
+look YAW 10
+hud off
+focus
+cmd astral cast shield
+wait 40
+core
+shot NAMEa
+cam 0
+wait 10
+core
+shot NAMEb
+cmd astral cast shield
+hud on
+say done NAME

@@ -1,6 +1,7 @@
 #version 150
 
 // Astral Projection screen effect (asterian_astral).
+// The second of two screen passes: heavens.fsh has already lit the sky and the land.
 // Inside the rift: the world, desaturated and cooled, with faint edge outlines and haloed light sources.
 // Outside: a see-through starry void (nebula, celestial grid, constellations) fixed to the sky.
 // Between them: a ragged, glowing rim with chromatic fringing.
@@ -18,7 +19,13 @@ uniform vec4 Danger;      // x: hostile nearby (0..1), yz: its direction on scre
 uniform float Power;      // 0..1 while a telekinetic power is in use
 uniform float Strength;   // how much of the astral look shows (a faint veil on the physical plane)
 uniform float Warp;       // 0..1 while teleporting: the edges smear inward, and a flash at the peak
-uniform vec4 Lens;        // a hole in view: xy its place on screen, z its horizon's radius (screen heights), w bending (+ black, - white)
+uniform vec4 Lens;        // a hole in view: xy its place on screen, z its horizon's radius (screen heights), w bending
+uniform vec4 Kick;        // great effects: x a flash of KickCol, y colour split, z smear toward the middle, w unused
+uniform vec3 KickCol;
+uniform vec2 Flow;        // the point on screen the smear and the split run out of
+uniform float Bloom;      // 0..1 while effects are in the air: bright things bleed light
+uniform vec4 Shock;       // a ripple over the screen: xy where it began, z how far out it is (screen heights), w its strength
+uniform vec4 Shock2;
 
 
 in vec2 texCoord;
@@ -29,11 +36,34 @@ out vec4 fragColor;
 // where this pixel samples the world from, once a hole has bent the light; and how deep in a black hole's shadow it lies
 vec2 tc;
 float lensCore;
+float shockLight;
+
+// Your own arm is not part of the world behind it: nothing here bends or smears it, or the light on it would come off it.
+bool arm;
+
+vec4 pick(vec2 uv) {
+    vec4 s = texture(DiffuseSampler, uv);
+    return arm || abs(s.a - 0.5) < 0.2 ? texture(DiffuseSampler, texCoord) : s;
+}
+
+void applyShock(vec4 S) {
+    if (S.w < 0.001 || arm) return;
+    float aspect = OutSize.x / OutSize.y;
+    vec2 p = (tc - S.xy) * vec2(aspect, 1.0);
+    float d = length(p);
+    float w = 0.035 + S.z * 0.09;
+    float x = (d - S.z) / w;
+    float bump = exp(-x * x);
+    vec2 n = p / max(d, 1.0e-5);
+    // the picture is pushed out ahead of the front and drawn back behind it, like a wave through glass
+    tc = clamp(tc - n * (x * bump) * S.w * 0.05 / vec2(aspect, 1.0), vec2(0.001), vec2(0.999));
+    shockLight += bump * S.w;
+}
 
 void applyLens() {
     tc = texCoord;
     lensCore = 0.0;
-    if (abs(Lens.w) < 0.001 || Lens.z < 1.0e-5) return;
+    if (arm || abs(Lens.w) < 0.001 || Lens.z < 1.0e-5) return;
     float aspect = OutSize.x / OutSize.y;
     vec2 p = (texCoord - Lens.xy) * vec2(aspect, 1.0);
     float d = length(p);
@@ -42,15 +72,9 @@ void applyLens() {
     float e = rs * 1.35;
     float fall = 1.0 - smoothstep(e * 5.0, e * 11.0, d);
     vec2 n = p / max(d, 1.0e-5);
-    float shift;
-    if (k > 0.0) {
-        // light grazing the hole is bent round it: the sky behind rings it, and inside its shadow nothing comes back
-        shift = -k * e * e / max(d, rs * 0.5) * fall;
-        lensCore = k * (1.0 - smoothstep(e, e * 1.08, d));
-    } else {
-        // a white hole pushes the view outward, a swelling of space
-        shift = -k * 0.5 * e * e / max(d, rs) * fall;
-    }
+    // light grazing the hole is bent round it: the sky behind rings it, and inside its shadow nothing comes back
+    float shift = -k * e * e / max(d, rs * 0.5) * fall;
+    lensCore = k * (1.0 - smoothstep(e, e * 1.08, d));
     vec2 q = p + n * shift;
     tc = clamp(Lens.xy + q / vec2(aspect, 1.0), vec2(0.001), vec2(0.999));
 }
@@ -205,9 +229,9 @@ vec3 astralVoid(vec3 d) {
 
 vec3 scene(vec2 uv, float ca) {
     vec2 dir = uv - 0.5;
-    return vec3(texture(DiffuseSampler, uv + dir * ca).r,
-                texture(DiffuseSampler, uv).g,
-                texture(DiffuseSampler, uv - dir * ca).b);
+    return vec3(pick(uv + dir * ca).r,
+                pick(uv).g,
+                pick(uv - dir * ca).b);
 }
 
 vec3 astralWorld(vec3 world, vec2 uv) {
@@ -223,7 +247,7 @@ vec3 astralWorld(vec3 world, vec2 uv) {
     float gx = (tr + br) - (tl + bl);
     float gy = (tl + tr) - (bl + br);
     float edge = smoothstep(0.06, 0.3, length(vec2(gx, gy)));
-    graded += vec3(0.45, 0.36, 0.95) * edge * 0.3;
+    graded += vec3(0.45, 0.36, 0.95) * edge * 0.3 * step(0.25, texture(DiffuseSampler, uv).a);
 
     // light sources bleed a soft violet halo
     vec3 bloom = vec3(0.0);
@@ -237,10 +261,48 @@ vec3 astralWorld(vec3 world, vec2 uv) {
     return graded;
 }
 
+// bright things bleed a soft light, tinted toward the mod's violet
+vec3 bleed(vec2 uv) {
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 16; i++) {
+        float a = float(i) * (PI / 8.0) + 0.3;
+        float rad = (i % 3 == 0) ? 5.0 : (i % 3 == 1) ? 11.0 : 19.0;
+        vec3 s = texture(DiffuseSampler, uv + vec2(cos(a), sin(a)) * oneTexel * rad).rgb;
+        sum += s * smoothstep(0.78, 1.0, luma(s));
+    }
+    return sum * vec3(0.82, 0.78, 1.0) * (1.0 / 16.0);
+}
+
+// what great effects do to the finished picture
+vec3 kicks(vec3 col) {
+    if (Kick.z > 0.001) {
+        vec2 d = tc - Flow;
+        float ew = smoothstep(0.1, 1.0, length(d) * 2.0);
+        vec3 smear = vec3(0.0);
+        for (int i = 0; i < 10; i++) smear += pick(tc - d * 0.16 * Kick.z * ew * (float(i) / 9.0)).rgb;
+        col = mix(col, smear / 10.0, clamp(ew * 1.3 * Kick.z, 0.0, 1.0));
+    }
+    if (Kick.y > 0.001) {
+        vec2 d = tc - Flow;
+        float amt = Kick.y * 0.045 * (0.3 + 1.4 * dot(d, d) * 4.0);
+        float keep = clamp(Kick.y * 3.0, 0.0, 0.9);
+        col.r = mix(col.r, pick(tc + d * amt).r, keep);
+        col.b = mix(col.b, pick(tc - d * amt).b, keep);
+    }
+    if (Bloom > 0.001) col += bleed(tc) * Bloom * 0.9;
+    col += vec3(0.72, 0.82, 1.0) * shockLight * 0.22;
+    if (Kick.x > 0.001) col = mix(col, KickCol, clamp(Kick.x, 0.0, 1.0) * 0.8) + KickCol * Kick.x * 0.3;
+    return col;
+}
+
 void main() {
+    arm = abs(texture(DiffuseSampler, texCoord).a - 0.5) < 0.2;
     applyLens();
+    shockLight = 0.0;
+    applyShock(Shock);
+    applyShock(Shock2);
     if (Hole > 2.9 && Mix < 0.001 && Warp < 0.001) {
-        fragColor = vec4(texture(DiffuseSampler, tc).rgb * (1.0 - lensCore), 1.0);
+        fragColor = vec4(kicks(pick(tc).rgb * (1.0 - lensCore)), 1.0);
         return;
     }
 
@@ -293,6 +355,8 @@ void main() {
         col = worldOut * (1.0 - outside * mix(0.75, 1.0, Strain)) + v * outside;
     }
 
+    // by day the world under the rim would drown its colours in white: it steps back there
+    col *= 1.0 - 0.72 * max(rim, smoothstep(edgeR - 0.03, edgeR + 0.05, r)) * smoothstep(0.25, 0.75, luma(col));
     // the rim: a blue-white wisp, flushing rose under strain, fringed red and cyan
     vec3 rimCol = mix(vec3(0.45, 0.62, 1.0), vec3(1.0, 0.45, 0.62), Strain);
     float wispy = 0.6 + 0.8 * fbm(vec3(c * 6.0, AstralTime * 0.9));
@@ -302,7 +366,7 @@ void main() {
     col.b += exp(-abs(r - edgeR + 0.025) * 30.0) * 0.22;
 
     // on the physical plane the astral look is only a faint veil, until the projection is about to end
-    if (Strength < 0.999) col = mix(texture(DiffuseSampler, tc).rgb, col, Strength);
+    if (Strength < 0.999) col = mix(pick(tc).rgb * (1.0 - lensCore), col, Strength);
 
     // a power in use: the rim flares and throws crackling arcs inward
     if (Power > 0.001) {
@@ -338,12 +402,12 @@ void main() {
         vec3 smear = vec3(0.0);
         for (int i = 0; i < 10; i++) {
             vec2 uv = tc - d * amt * (float(i) / 9.0);
-            smear += vec3(texture(DiffuseSampler, uv + d * split).r, texture(DiffuseSampler, uv).g, texture(DiffuseSampler, uv - d * split).b);
+            smear += vec3(pick(uv + d * split).r, pick(uv).g, pick(uv - d * split).b);
         }
         col = mix(col, smear / 10.0, clamp(ew * 1.4 * Warp, 0.0, 1.0));
         col += vec3(0.55, 0.42, 1.0) * ew * ew * Warp * 0.35;
         col = mix(col, vec3(0.86, 0.8, 1.0), smoothstep(0.82, 1.0, Warp) * 0.85);
     }
 
-    fragColor = vec4(col, 1.0);
+    fragColor = vec4(kicks(col), 1.0);
 }

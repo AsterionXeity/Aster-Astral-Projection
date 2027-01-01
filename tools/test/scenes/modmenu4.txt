@@ -1,0 +1,19 @@
+close
+page asterian_astral.visuals
+wait 12
+tap 89 -155
+wait 4
+tap 150 209
+wait 8
+page asterian_astral.abilities.projection
+wait 12
+tap 89 -130
+wait 5
+shot NAMEa
+tap 150 209
+wait 8
+page
+shot NAMEb
+close
+wait 10
+say done NAME

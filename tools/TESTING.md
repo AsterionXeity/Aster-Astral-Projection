@@ -54,3 +54,56 @@ One command a line:
 | `bot cpm`, `bot cpm off` | gives the bot a real Customizable Player Models model (its skin and a green hat), with that mod installed |
 | `bot inv` | writes both inventories to the log, and what would be saved to disk for each |
 | `who` | writes how every player looks to this client: name, skin, armour, model |
+
+## Effects
+
+`tools/test/scenes/vfx1.txt` (the constellation strike seen close), `vfx2.txt` (from afar, looking up at the open sky) and
+`vfx3.txt` (meditation, shield, burst, black hole, projection, flight) film every heavy effect; `key toggleShaders`
+switches the shader pack, so each can be filmed with and without one. `tk 13 1` casts the constellation, `tk 13 0` a
+black hole. A camera placed far from you with `view fix` does not take hold (near ones do): stand back and use the
+ordinary views instead. The client options `vfxDensity` and `screenShake` scale particle counts and camera shake.
+
+## Scenes and scripts
+
+Only worlds named `AstralThrowaway…` are ever opened. The scripts are in `tools/test`:
+
+| Script | Does |
+|---|---|
+| `go.sh` (`ALL=1` for the release jars too) | checks the GPU shaders, ports, builds the test jar, closes the last test game |
+| `launch.ps1`, `cycle.ps1`, `world.sh` | start the NeoForge test game, close it (never while it is the window in front), wait for its world |
+| `play.sh scene prefix KEY=value…` | plays `scenes/scene.txt` with NAME, YAW, PITCH, PX, PZ… filled in and lists what the log said |
+| `tile.py out columns shots…` | puts pictures side by side in `build/t/out.png` |
+| `fab.sh` (`NOBUILD=1`, `HEAP=5`) | builds the Fabric test jar and starts Fabric from `build/run-fabric`, without a Prism instance |
+
+For the Fabric game put `GAME=/e/Projects/AsterianAstral/build/run-fabric` before `play.sh` and `tile.py`.
+
+Scenes: `project1`, `flight1` (third person), `boost1` (first person, turning), `tk1`, `tkfp` (first person), `shield1`,
+`quasar1`, `hole1`, `star1`, `end1`, `push1` (larger and larger), `rest1` (every other art), `text1` (commands, wheel, grimoire),
+`hand1` (first-person boost with a simulated mouse, effect toggle), `mom1` (streaks against the way you drift), `boom1` (the
+sonic boom after letting go of the boost), `near1` (own body and double at your own eyes). `star1`, `hole1` and `end1` need `UP=39 UQ=40`
+(the height of the glass to watch from, and the feet on it).
+
+Mouse and flight commands of the driver: `sweep yaw pitch ms; ...` turns the view like a hand on a mouse, `aim N` logs for N ticks
+`degrees between look and flight @ speed x10 / degrees between streaks and flight`, `booms` counts sonic booms, `calm` switches off
+whatever an earlier scene left on (blocks in orbit, shield, flight); every scene starts with it.
+`max1` (everything at `preset max`), `reach1` and `reach2` (a long finale, RAD=1000), `hand1` (the arm in first person,
+the interface has to be shown or the arm is not drawn; `hand.py` enlarges it), `core` (state of the effect core, and
+whether the depth and the middle it works with agree with a real ray through the world).
+
+Forge 1.20.1: `./build.sh test120`, then `launch.ps1 -Name 'Astral Test 1.20.1' -World 'AstralThrowaway1'`, with `GAME` set to
+that instance's `minecraft` folder. Forge 1.20.1 hands over the projection as the pose at AFTER_LEVEL; the port keeps the
+level's own pose from the stage before.
+
+## Fabric settings screen (Fzzy Config, Mod Menu)
+`tools/fabric_settings.py` writes the two Fzzy Config classes and their names from `AstralConfig.java` on every Fabric build; `FzzySettings`
+keeps them and the mod's own files the same. Both mods are optional. Scenes `modmenu1` (Mod Menu and its settings button), `modmenu2` (two
+pages), `modmenu3` and `modmenu4` (change one option on each page and save; each run flips them). `tap dx dy` points and clicks in one go.
+`star1` also needs `YAW=40`; `orbsize.py clip from to` measures whether the star grows steadily.
+
+Black hole scenes: `charge1` (held for 3 x CHG ticks and thrown; SEEN = 0 own eyes, 1 from behind, 2 from the front), `charge3` (the same,
+circled from START degrees), `edge1` (tap, collapse, a screen opened over it, both mouse buttons, the wheel, spectator, death), `edge2`
+(boosted flight, the sky, your own feet), `edge3` (frame rate through it), `hole2`/`hole3`/`holefilm` (open, from above and the side),
+`holeburst` (its end), `carve1` (boosted turns). `hole <word>` logs every black hole: phase (0 open, 1 held, 2 thrown), charge, how far it
+will eat, size, distance. Use land the world has already made (`PX=-900 PZ=300` in AstralThrowaway3): on new land the server falls
+seconds behind and the scene runs ahead of it. `aim left right up n` takes a 4th number, `wakeview.py` draws the boost's wake from a clip.
+The recorder writes 1280x720 through the graphics card's own encoder.

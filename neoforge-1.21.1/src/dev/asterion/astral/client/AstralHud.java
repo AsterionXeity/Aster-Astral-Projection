@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Tether bar, plane indicator, meditation ring, and a plain vignette when the screen effect is off. */
+/** Tether bar, plane indicator, focus and charge bars, and a plain vignette when the screen effect is off. */
 public final class AstralHud {
     private static final ResourceLocation VIGNETTE = AstralProjection.id("textures/gui/astral_vignette.png");
 
@@ -73,22 +73,67 @@ public final class AstralHud {
         else if (guest != null) drawTether(g, mc, pl, guest, w, h, ClientAstral.strain(pl, guest, pt), time, pt);
         else {
             float charge = ClientAstral.chargeProgress(pt);
-            if (charge > 0) drawCharge(g, mc.font, w, h, charge, time);
-            else {
-                float quick = ClientAstral.reentryLeft(pt);
-                if (quick > 0) drawRing(g, w / 2, h / 2, 12, quick, 0xFFB9A6FF, (int) (quick * 160) << 24 | 0xFFFFFF, time);
+            if (charge > 0) {
+                Component text = Component.translatable("hud.asterian_astral.meditating");
+                int alpha = (int) (Mth.clamp(charge * 2.0F, 0.0F, 1.0F) * 255) << 24;
+                if ((alpha >>> 24) > 8) g.drawString(mc.font, text, (w - mc.font.width(text)) / 2, h / 2 + 20, alpha | 0xD9CCFF, true);
             }
         }
         drawFocus(g, mc, w, h, time, pt);
     }
 
-    /** Focus: a slim bar beside the crosshair while it is spent or a power is up, with the orbit count and the charge ring. */
+    /** What each ability's charge looks like: none of them the blue and violet of the focus beside it. */
+    private static final int C_HOLE = 0xFFFF5FD2, C_BURST = 0xFF5FFFC0, C_STAR = 0xFFFFD45F, C_QUASAR = 0xFFFF9340, C_END = 0xFFFF4A5C,
+            C_STRIKE = 0xFF4F7BFF, C_TELEPORT = 0xFFB4FF5F, C_LEAVE = 0xFFF2ECFF;
+    private static final int BAR = 20;
+    /** How many charge bars stand beside the focus bar in this frame. */
+    private static int bars;
+
+    /** A charge: a bar like the one for focus, next to it, filling from below in the ability's own colour. */
+    private static void bar(GuiGraphics g, int w, int h, float k, int color, float time) {
+        if (k < 0.0F) return;
+        int x = w / 2 + 15 + 4 * bars++, top = h / 2 - BAR / 2, fill = Math.round(BAR * Math.min(1.0F, k));
+        g.fill(x - 1, top - 1, x + 2, top + BAR + 1, 0x80120A26);
+        // full: it throbs, there is nothing more to wait for
+        int c = k >= 1.0F ? lerpColor(color, 0xFFFFFFFF, 0.35F + 0.35F * Mth.sin(time * 0.5F)) : color;
+        g.fill(x, top + BAR - fill, x + 1, top + BAR, c);
+        if (fill > 0 && k < 1.0F) g.fill(x, top + BAR - fill, x + 1, top + BAR - fill + 1, lerpColor(color, 0xFFFFFFFF, 0.7F));
+    }
+
+    private static void drawCharges(GuiGraphics g, Minecraft mc, int w, int h, float time, float pt) {
+        bars = 0;
+        float burst = ClientTelekinesis.chargeProgress(pt), leave = ClientAstral.chargeProgress(pt), back = ClientAstral.reentryLeft(pt);
+        if (burst > 0.0F) bar(g, w, h, burst, C_BURST, time);
+        dev.asterion.astral.BlackHoleEntity hole = ClientHoles.mine();
+        if (hole != null) bar(g, w, h, Mth.lerp(pt, hole.chargeO, hole.chargeNow) > 0.995F ? 1.0F : Mth.lerp(pt, hole.chargeO, hole.chargeNow), C_HOLE, time);
+        else if (ClientHoles.isReady()) bar(g, w, h, 0.0F, C_HOLE, time);
+        int me = mc.player.getId();
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof dev.asterion.astral.MarvelEntity m && m.callerId == me) {
+                bar(g, w, h, m.buildUp(pt), m.kind() == dev.asterion.astral.MarvelEntity.QUASAR ? C_QUASAR : m.kind() == dev.asterion.astral.MarvelEntity.STAR ? C_STAR : C_END, time);
+            } else if (e instanceof dev.asterion.astral.StarfallEntity s && s.callerId == me && s.tickCount < s.greatAt()) {
+                bar(g, w, h, (s.tickCount + pt) / s.greatAt(), C_STRIKE, time);
+            }
+        }
+        bar(g, w, h, ClientCast.charging(pt), C_TELEPORT, time);
+        if (leave > 0.0F) bar(g, w, h, leave, C_LEAVE, time);
+        else if (back > 0.0F && ClientAstral.localInfo() == null && ClientAstral.localGuest() == null) bar(g, w, h, Math.min(back, 0.999F), C_LEAVE, time);
+        if (hole != null && hole.blast() >= 1.0F) {
+            // how much of the land it would take
+            g.pose().pushPose();
+            g.pose().translate(w / 2.0F + 16 + 4 * bars, h / 2.0F - BAR / 2.0F, 0);
+            g.pose().scale(0.5F, 0.5F, 1.0F);
+            g.drawString(mc.font, Component.translatable("hud.asterian_astral.hole_radius", Math.round(hole.blast())), 0, 0, 0xFFFFC4EE, true);
+            g.pose().popPose();
+        }
+    }
+
+    /** Focus: a slim bar beside the crosshair while it is spent or a power is up, with the orbit count and whatever is being charged beside it. */
     private static void drawFocus(GuiGraphics g, Minecraft mc, int w, int h, float time, float pt) {
-        float charge = ClientTelekinesis.chargeProgress(pt);
-        if (charge > 0) drawRing(g, w / 2, h / 2, 16, charge, 0xFF8EE7FF, 0x40FFFFFF, time);
-        if (!ClientTelekinesis.showFocus()) return;
+        drawCharges(g, mc, w, h, time, pt);
+        if (bars == 0 && !ClientTelekinesis.showFocus()) return;
         float f = Mth.clamp(ClientTelekinesis.focus() / ClientTelekinesis.cap(), 0.0F, 1.0F);
-        int x = w / 2 + 11, len = 20, top = h / 2 - len / 2;
+        int x = w / 2 + 11, len = BAR, top = h / 2 - len / 2;
         g.fill(x - 1, top - 1, x + 2, top + len + 1, 0x80120A26);
         int fill = Math.round(len * f);
         int col = f < 0.2F ? lerpColor(0xFFFF8FAF, 0xFFFFD0DA, 0.5F + 0.5F * Mth.sin(time * 0.6F)) : lerpColor(0xFF8EE7FF, 0xFFB9A6FF, 1.0F - f);
@@ -111,7 +156,7 @@ public final class AstralHud {
         int n = ClientTelekinesis.blocks();
         if (n > 0) {
             g.pose().pushPose();
-            g.pose().translate(x + 4, top + len - 6, 0);
+            g.pose().translate(x + 4 + 4 * bars, top + len - 6, 0);
             g.pose().scale(0.75F, 0.75F, 1.0F);
             g.drawString(mc.font, String.valueOf(n), 0, 0, 0xFFD9CCFF, true);
             g.pose().popPose();
@@ -137,16 +182,6 @@ public final class AstralHud {
         g.pose().scale(0.75F, 0.75F, 1.0F);
         g.drawString(font, lvl, 0, 0, 0xC0D9CCFF, true);
         g.pose().popPose();
-    }
-
-    private static void drawRing(GuiGraphics g, int cx, int cy, int radius, float frac, int lit, int dim, float time) {
-        int dots = 24, on = (int) (frac * dots);
-        for (int k = 0; k < dots; k++) {
-            double ang = -Math.PI / 2 + k * (Math.PI * 2 / dots);
-            int x = cx + (int) Math.round(Math.cos(ang) * radius), y = cy + (int) Math.round(Math.sin(ang) * radius);
-            int c = k < on ? lerpColor(lit, 0xFFFFFFFF, 0.25F + 0.25F * Mth.sin(time * 0.3F + k)) : dim;
-            g.fill(x - 1, y - 1, x + 1, y + 1, c);
-        }
     }
 
     private static void drawTether(GuiGraphics g, Minecraft mc, LocalPlayer pl, ClientAstral.Info me, int w, int h, float strain, float time, float pt) {
@@ -190,20 +225,6 @@ public final class AstralHud {
         }
         Component plane = Component.translatable(me.physical ? "hud.asterian_astral.plane.physical" : me.etheric ? "hud.asterian_astral.plane.etheric" : "hud.asterian_astral.plane.astral");
         g.drawString(font, plane, (w - font.width(plane)) / 2, by - 21, me.physical ? 0xFFFFD39A : me.etheric ? 0xFFE0B8FF : 0xFFB8C8FF, true);
-    }
-
-    private static void drawCharge(GuiGraphics g, Font font, int w, int h, float charge, float time) {
-        int cx = w / 2, cy = h / 2;
-        int dots = 24, lit = (int) (charge * dots);
-        for (int k = 0; k < dots; k++) {
-            double ang = -Math.PI / 2 + k * (Math.PI * 2 / dots);
-            int x = cx + (int) Math.round(Math.cos(ang) * 12), y = cy + (int) Math.round(Math.sin(ang) * 12);
-            int c = k < lit ? lerpColor(0xFFB9A6FF, 0xFFFFFFFF, 0.5F + 0.5F * Mth.sin(time * 0.3F + k)) : 0x40FFFFFF;
-            g.fill(x - 1, y - 1, x + 1, y + 1, c);
-        }
-        Component text = Component.translatable("hud.asterian_astral.meditating");
-        int alpha = (int) (Mth.clamp(charge * 2.0F, 0.0F, 1.0F) * 255) << 24;
-        if ((alpha >>> 24) > 8) g.drawString(font, text, cx - font.width(text) / 2, cy + 20, alpha | 0xD9CCFF, true);
     }
 
     private static String formatTime(long ticks) {

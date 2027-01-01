@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /**
  * The sound barrier: a telekinetic flyer boosting past {@link #BOOM} blocks a tick goes off with a sonic boom and a ring
- * of shock flung out around them, once per boost. Every client works
+ * of shock flung out around them, every time the boost is let go and taken up again. Every client works
  * this out for itself from how fast each flyer in sight is moving, so nothing travels over the network.
  * <p>
  * Each ring is drawn twice: a soft additive band of light, and its silhouette in the glowing-outline layer, so the same
@@ -32,20 +32,24 @@ import java.util.UUID;
  */
 public final class SonicFx {
     /**
-     * Blocks per tick: the speed that breaks the barrier, and the one the flyer has to stay under for {@link #REARM}
-     * ticks (or land) before it can break again. Measured smoothed, since other players' positions arrive unevenly.
+     * Blocks per tick: the speed that breaks the barrier, and one which, stayed under for {@link #REARM}
+     * ticks, counts as having let go of the boost however it came about. Measured smoothed, since other players' positions arrive unevenly.
      */
     static final double BOOM = 1.6, CALM = 0.9;
     static final int REARM = 20;
+    /** Ticks a boost has to be let go for the next one to boom again. */
+    static final int LET_GO = 5;
+    /** How often you broke the barrier since the game began (for the test driver). */
+    static int booms;
 
     private SonicFx() {}
 
     private record Ring(Vec3 pos, Vec3 normal, long t0, int life, float r0, float r1, float width, float bright) {}
 
     private static final class Flyer {
-        boolean fast, spent; // fast: above the barrier now; spent: the boom for this boost has gone off
-        double speed;
-        int slow;
+        boolean spent; // the boom for this boost has gone off
+        double speed, top, low; // top: the most since that boom; low: the least since the boost was let go
+        int slow, off;
     }
 
     private static final List<Ring> RINGS = new ArrayList<>();
@@ -62,7 +66,10 @@ public final class SonicFx {
         for (Player p : mc.level.players()) {
             Flyer f = FLYERS.get(p.getUUID());
             if (!TkFlight.isFlying(p)) {
-                if (f != null) f.fast = f.spent = false;
+                if (f != null) {
+                    f.spent = false;
+                    f.top = f.low = 0.0;
+                }
                 continue;
             }
             if (f == null) FLYERS.put(p.getUUID(), f = new Flyer());
@@ -73,17 +80,23 @@ public final class SonicFx {
             double speed = f.speed;
             Vec3 dir = raw > 1.0E-4 ? move.scale(1.0 / raw) : p.getLookAngle();
             Vec3 at = p.position().add(0, p.getBbHeight() * 0.5, 0);
-            // once per boost: only after really slowing down (not a dip in a turn or a lagging update) can it boom again
+            // once per boost: let go of it for a moment and the next one goes off again. A dip in a turn, or a lagging
+            // update, is not letting go. Of others only the speed is known, so there it has to fall well off its height.
+            boolean mine = p == mc.player, on = !mine || TkFlight.boosting;
+            f.top = Math.max(f.top, speed);
+            f.off = (mine ? !on : speed < f.top * 0.6) ? f.off + 1 : 0;
             f.slow = speed < CALM ? f.slow + 1 : 0;
-            if (f.slow >= REARM) f.spent = false;
-            if (speed >= BOOM && !f.fast) {
-                f.fast = true;
-                if (!f.spent) {
-                    f.spent = true;
-                    boom(mc, p, at, dir, now, rnd);
-                }
-            } else if (f.fast && speed < BOOM - 0.25) {
-                f.fast = false;
+            if (f.off >= LET_GO || f.slow >= REARM) {
+                f.spent = false;
+                f.low = Math.min(f.low, speed);
+            }
+            if (!f.spent && on && speed >= BOOM && (mine || speed > f.low + 0.2)) {
+                f.spent = true;
+                f.top = speed;
+                f.low = speed;
+                f.off = 0;
+                if (mine) booms++;
+                boom(mc, p, at, dir, now, rnd);
             }
         }
         FLYERS.keySet().removeIf(id -> mc.level.getPlayerByUUID(id) == null);
@@ -93,9 +106,20 @@ public final class SonicFx {
         mc.level.playLocalSound(at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.6F, 0.75F + rnd.nextFloat() * 0.1F, false);
         mc.level.playLocalSound(at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR, SoundSource.PLAYERS, 2.0F, 0.5F, false);
         mc.level.playLocalSound(at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 1.2F, 0.6F, false);
+        if (!TkFlight.effects()) return;
+        Mantle.boom(p, at, dir);
         // the barrier itself, flung wide, with two fainter echoes close behind
         RINGS.add(new Ring(at, dir, now, 18, 0.6F, 5.5F, 0.22F, 0.45F));
         RINGS.add(new Ring(at.subtract(dir.scale(1.6)), dir, now + 3, 14, 0.5F, 3.2F, 0.16F, 0.25F));
+        // the air itself torn: rings left hanging along the way, a shell of pressure, and the view jolted
+        for (int i = 1; i <= 3; i++) {
+            Vec3 q = at.subtract(dir.scale(1.4 * i));
+            Vfx.ring(q.x, q.y, q.z, 0.5F, 6.5F - i, 0.5F, 16 + i * 3, i == 2 ? Vfx.WHITE : Vfx.CYAN, 0.6F).facing(dir.x, dir.y, dir.z).after(i * 2);
+        }
+        Vfx.dome(at.x, at.y, at.z, 0.5F, 6.0F, 14, Vfx.CYAN, 0.45F);
+        Vfx.star(at.x, at.y, at.z, 5.0F, 8, Vfx.WHITE, 0.8F);
+        Vfx.sparks(at.x, at.y, at.z, 90, 0.7, Vfx.CYAN, 0.0F);
+        ScreenFx.blast(at.x, at.y, at.z, 0.7F, 56.0, Vfx.CYAN);
         // and a burst of glitter thrown out along the ring
         Vec3[] uv = basis(dir);
         for (int i = 0; i < 24; i++) {

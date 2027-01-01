@@ -111,11 +111,11 @@ public final class BodyAura {
     static void flush() {
         end(); // the entities are done, even if another mod cut the last one's render short
         AuraLayer.LIGHT.endBatch();
-        LAYER.flush();
     }
 
-    /** Once everything solid is drawn: the spirits, as far as it leaves them in sight. */
+    /** Once everything solid is drawn: the light on bodies and the spirits, as far as it leaves them in sight. */
     static void flushSpirits() {
+        LAYER.flush();
         SPIRITS.flush();
         EYES.flush();
     }

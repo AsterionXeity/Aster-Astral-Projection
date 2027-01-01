@@ -13,6 +13,7 @@ uniform vec2 InSize;
 uniform float AuraTime; // seconds
 uniform float Strength;
 uniform float Edges;    // how brightly the details on a steeped body are edged
+uniform float Inner;    // 1 on your own arm in first person: the light runs over it as well
 uniform float Hue;      // 0 = astral blue, 1 = deep violet; in step with the light on the body
 
 // how much of the astral look lies over a body: a tint its skin and armour show through
@@ -81,22 +82,8 @@ vec3 astralBody(vec2 uv) {
     return mix(col, was, eyes);
 }
 
-void main() {
-    float worn = texture(MaskSampler, texCoord).a;
-    if (worn > 0.0) {
-        // a shape only sensed shows as it is; whoever wields a power is recoloured, where nothing stands before them
-        float k = steep(texCoord);
-        fragColor = k > 0.0 ? vec4(astralBody(texCoord), k * Strength * BODY) : vec4(0.0);
-        return;
-    }
-    vec4 field = texture(DiffuseSampler, texCoord);
-    if (field.a < 0.006) {
-        fragColor = vec4(0.0);
-        return;
-    }
-    vec3 tint = field.rgb / field.a;
-    float t = clamp(field.a * 2.0, 0.0, 1.0); // 1 against the body, 0 where the light ends
-
+// the astral fire in one place: t is how strong it burns there. Its colour, and how much it covers
+vec4 burn(vec3 tint, float t) {
     // pixels as they would be on a 1080p screen, so the aura has the same shape on any
     vec2 px = texCoord * InSize / max(InSize.y / 1080.0, 0.4);
     float rise = AuraTime * 26.0;
@@ -130,8 +117,39 @@ void main() {
     // laid over the picture so its strongest channel always brightens it: the light never leaves a dark fringe
     float a = max(light.r, max(light.g, light.b));
     if (a <= 0.004) {
+        return vec4(0.0);
+    }
+    return vec4(light / a, min(a, 1.0));
+}
+
+void main() {
+    float worn = texture(MaskSampler, texCoord).a;
+    if (worn > 0.0) {
+        // a shape only sensed shows as it is; whoever wields a power is recoloured, where nothing stands before them
+        float k = steep(texCoord);
+        if (k <= 0.0) {
+            fragColor = vec4(0.0);
+            return;
+        }
+        vec3 body = astralBody(texCoord);
+        float much = k * Strength * BODY * (1.0 + 0.6 * Inner);
+        if (Inner <= 0.0) {
+            fragColor = vec4(body, much);
+            return;
+        }
+        // 1 at the arm's own edge, falling inward, but never to nothing: the fire crawls over all of it
+        vec4 in_ = texture(DiffuseSampler, texCoord);
+        float near = clamp((1.0 - in_.a) * 2.0, 0.0, 1.0);
+        vec4 fire = burn(in_.rgb / max(in_.a, 0.01), 0.3 + 0.6 * near);
+        float lit = fire.a * 0.75 * Inner * k * Strength, all = 1.0 - (1.0 - much) * (1.0 - lit);
+        fragColor = vec4((body * much * (1.0 - lit) + fire.rgb * lit) / max(all, 0.001), all);
+        return;
+    }
+    vec4 field = texture(DiffuseSampler, texCoord);
+    if (field.a < 0.006) {
         fragColor = vec4(0.0);
         return;
     }
-    fragColor = vec4(light / a, min(a, 1.0) * Strength);
+    vec4 fire = burn(field.rgb / field.a, clamp(field.a * 2.0, 0.0, 1.0)); // 1 against the body, 0 where the light ends
+    fragColor = vec4(fire.rgb, fire.a * Strength);
 }

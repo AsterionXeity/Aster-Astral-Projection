@@ -37,7 +37,7 @@ final class PowerWheelScreen extends Screen {
         }
     }
 
-    private static final int STARS = -1, BLOCKS = -2;
+    private static final int STARS = -1, BLOCKS = -2, FLIGHT_FX = -3;
     private static final Entry[] ENTRIES = {
             new Entry("rift", Powers.RIFT, new ItemStack(Items.ENDER_EYE)),
             new Entry("gravity", Powers.GRAVITY, new ItemStack(Items.FEATHER)),
@@ -48,6 +48,10 @@ final class PowerWheelScreen extends Screen {
             new Entry("possess", Powers.POSSESS, new ItemStack(Items.ENDER_PEARL)),
             new Entry("burst", Telekinesis.CHARGE, new ItemStack(Items.FIRE_CHARGE)),
             new Entry("blocks", BLOCKS, new ItemStack(Items.GRASS_BLOCK)),
+            new Entry("star", Powers.STAR, new ItemStack(Items.FIRE_CHARGE)),
+            new Entry("quasar", Powers.QUASAR, new ItemStack(Items.END_CRYSTAL)),
+            new Entry("end", Powers.END, new ItemStack(Items.DRAGON_EGG)),
+            new Entry("flightfx", FLIGHT_FX, new ItemStack(Items.PHANTOM_MEMBRANE)),
     };
     /** For a controller: the four main abilities straight up, right, down and left, the rest between them. */
     private static final Entry[] PAD_ENTRIES = {
@@ -63,6 +67,10 @@ final class PowerWheelScreen extends Screen {
             new Entry("project", ClientAstral.KEY_PROJECT, new ItemStack(Items.SOUL_LANTERN)),
             ENTRIES[5],
             ENTRIES[6],
+            ENTRIES[9],
+            ENTRIES[10],
+            ENTRIES[11],
+            ENTRIES[12],
     };
     private static final float INNER = 38.0F, OUTER = 88.0F;
 
@@ -101,6 +109,7 @@ final class PowerWheelScreen extends Screen {
         else if (e.press != null) Pad.press(e.press, sneaking(), false);
         else if (e.action == STARS) minecraft.setScreen(new StarTreeScreen(minecraft.player));
         else if (e.action == BLOCKS) ClientHoles.toggleBlocks();
+        else if (e.action == FLIGHT_FX) TkFlight.toggleEffects();
         else ClientPowers.send(e.action, sneaking() ? 1.0F : 0.0F);
     }
 
@@ -238,7 +247,8 @@ final class PowerWheelScreen extends Screen {
         y += 12;
         Component desc = entries[picked].press == ClientTeleport.KEY_TELEPORT ? Component.translatable(key + ".desc", ClientTeleport.modeName(), Pad.glyph("sneak"))
                 : entries[picked].action == STARS ? Component.translatable(key + ".desc", points)
-                : entries[picked].action == BLOCKS ? Component.translatable(key + ".desc", ClientHoles.blocksName()) : Component.translatable(key + ".desc");
+                : entries[picked].action == BLOCKS ? Component.translatable(key + ".desc", ClientHoles.blocksName())
+                : entries[picked].action == FLIGHT_FX ? Component.translatable(key + ".desc", TkFlight.effectsName()) : Component.translatable(key + ".desc");
         for (FormattedCharSequence line : font.split(desc, Math.min(300, width - 20))) {
             int w = font.width(line);
             g.fill((width - w) / 2 - 3, y - 1, (width + w) / 2 + 3, y + 9, 0x90100820);

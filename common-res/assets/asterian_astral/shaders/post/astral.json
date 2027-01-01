@@ -1,13 +1,17 @@
 {
-  "targets": [ "swap" ],
+  "targets": [ "swap", "keep" ],
   "passes": [
     {
-      "name": "asterian_astral:astral",
+      "name": "asterian_astral:heavens",
       "intarget": "minecraft:main",
-      "outtarget": "swap"
+      "outtarget": "swap",
+      "auxtargets": [
+        { "name": "KeepDepth", "id": "keep:depth" },
+        { "name": "HandDepth", "id": "minecraft:main:depth" }
+      ]
     },
     {
-      "name": "blit",
+      "name": "asterian_astral:astral",
       "intarget": "swap",
       "outtarget": "minecraft:main"
     }

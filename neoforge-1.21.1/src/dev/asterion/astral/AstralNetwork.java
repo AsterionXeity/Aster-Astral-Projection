@@ -384,6 +384,65 @@ public final class AstralNetwork {
         }
     }
 
+    /** The sizes of the great effects, as the server has them. */
+    public record TunePayload(java.util.Map<String, Double> values) implements CustomPacketPayload {
+        public static final Type<TunePayload> TYPE = new Type<>(AstralProjection.id("tune"));
+        public static final StreamCodec<FriendlyByteBuf, TunePayload> CODEC = CustomPacketPayload.codec(TunePayload::write, TunePayload::read);
+
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(values.size());
+            values.forEach((k, v) -> {
+                buf.writeUtf(k);
+                buf.writeDouble(v);
+            });
+        }
+
+        static TunePayload read(FriendlyByteBuf buf) {
+            int n = Math.min(buf.readVarInt(), 1024);
+            java.util.Map<String, Double> m = new java.util.HashMap<>();
+            for (int i = 0; i < n; i++) m.put(buf.readUtf(), buf.readDouble());
+            return new TunePayload(m);
+        }
+
+        @Override
+        public Type<TunePayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** One of the great effects ({@link Blast}): what, where, how large, how strong, and a direction or second place. */
+    public record BlastPayload(int kind, double x, double y, double z, float radius, float power, float dx, float dy, float dz) implements CustomPacketPayload {
+        public static final Type<BlastPayload> TYPE = new Type<>(AstralProjection.id("blast"));
+        public static final StreamCodec<FriendlyByteBuf, BlastPayload> CODEC = CustomPacketPayload.codec(BlastPayload::write, BlastPayload::read);
+
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(kind);
+            buf.writeDouble(x);
+            buf.writeDouble(y);
+            buf.writeDouble(z);
+            buf.writeFloat(radius);
+            buf.writeFloat(power);
+            buf.writeFloat(dx);
+            buf.writeFloat(dy);
+            buf.writeFloat(dz);
+        }
+
+        static BlastPayload read(FriendlyByteBuf buf) {
+            return new BlastPayload(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+        }
+
+        @Override
+        public Type<BlastPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Everyone in that world sees it, however far. */
+    static void blast(net.minecraft.server.level.ServerLevel level, int kind, net.minecraft.world.phys.Vec3 at, double radius, double power, net.minecraft.world.phys.Vec3 dir) {
+        BlastPayload b = new BlastPayload(kind, at.x, at.y, at.z, (float) radius, (float) power, (float) dir.x, (float) dir.y, (float) dir.z);
+        for (ServerPlayer p : level.players()) sendToPlayer(p, b);
+    }
+
     public static void sendToServer(CustomPacketPayload payload) {
         PacketDistributor.sendToServer(payload);
     }
@@ -405,7 +464,7 @@ public final class AstralNetwork {
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("7");
+        PayloadRegistrar r = event.registrar("10");
         r.playToServer(ActionPayload.TYPE, ActionPayload.CODEC, (payload, ctx) -> {
             if (!(ctx.player() instanceof ServerPlayer p)) return;
             switch (payload.action()) {
@@ -436,6 +495,8 @@ public final class AstralNetwork {
         r.playToClient(MendPayload.TYPE, MendPayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.ClientPowers.handleMend(payload));
         r.playToClient(StarsPayload.TYPE, StarsPayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.ClientPowers.handleStars(payload));
         r.playToClient(DreamPayload.TYPE, DreamPayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.ClientPocket.handleDream(payload));
+        r.playToClient(TunePayload.TYPE, TunePayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.Spectacle.tuned(payload));
+        r.playToClient(BlastPayload.TYPE, BlastPayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.Spectacle.blast(payload));
         r.playToClient(StatePayload.TYPE, StatePayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.ClientAstral.handleState(payload));
         r.playToClient(MeditatePayload.TYPE, MeditatePayload.CODEC, (payload, ctx) -> dev.asterion.astral.client.ClientAstral.handleMeditate(payload));
     }

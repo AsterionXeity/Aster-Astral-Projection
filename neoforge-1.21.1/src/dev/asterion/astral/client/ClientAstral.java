@@ -142,6 +142,8 @@ public final class ClientAstral {
                 projectPending = 0;
                 if (old == null) {
                     AstralFx.enter();
+                    // seen as the veil opens again: the land answers in light, out from where your body lies
+                    ScreenFx.wave(info.body.x, info.body.y + 1.0, info.body.z, 150.0F, 90, Vfx.VIOLET, 1.1F);
                     chargeLocked = true;
                 } else if (old.physical != info.physical || old.etheric != info.etheric) {
                     AstralFx.planeShift();
@@ -152,6 +154,7 @@ public final class ClientAstral {
             AstralRegistry.CLIENT.remove(p.player());
             FlightAnimator.forget(p.player());
             if (local && old != null) {
+                ScreenFx.wave(old.body.x, old.body.y + 1.0, old.body.z, 90.0F, 60, Vfx.CYAN, 0.7F);
                 lastExit = mc.level != null ? mc.level.getGameTime() : -1;
                 AstralFx.exit(returnSentAge >= 0 || returnCountdown >= 0);
                 returnCountdown = -1;
@@ -320,6 +323,9 @@ public final class ClientAstral {
         ClientEsp.reset();
         ClientCast.reset();
         GlitterFx.reset();
+        Vfx.reset();
+        PlayerFx.reset();
+        ClientStarfall.reset();
         ClientFx.reset();
         SonicFx.reset();
         ClientPocket.reset();
@@ -468,6 +474,11 @@ public final class ClientAstral {
         AstralHum.tickAll(mc);
         EyeGlow.tick(mc);
         GlitterFx.tick(mc);
+        Vfx.tick(mc);
+        Spectacle.tick(mc);
+        ScreenFx.tick(mc);
+        ClientStarfall.tick(mc, pl);
+        PlayerFx.tick(mc);
         SonicFx.tick(mc);
 
         FlightAnimator.tick(mc);
@@ -494,6 +505,12 @@ public final class ClientAstral {
         TkFlight.preRender(e);
     }
 
+    /** The double is only a likeness: it never carries a name, whoever would draw one. */
+    @SubscribeEvent
+    public static void onNameTag(net.neoforged.neoforge.client.event.RenderNameTagEvent e) {
+        if (e.getEntity() instanceof dev.asterion.astral.AstralDoubleEntity || AstralDoubleRenderer.isDouble(e.getEntity())) e.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+    }
+
     @SubscribeEvent
     public static void onRenderPlayerPost(RenderPlayerEvent.Post e) {
         TkFlight.postRender(e);
@@ -509,6 +526,7 @@ public final class ClientAstral {
             e.setCanceled(true); // arms folded in meditation
             return;
         }
+        if (HoleHands.renderHand(e)) return; // both are round a black hole
         GrimoireLayer.renderHand(e);
         GhostRenderer.renderHand(e);
     }
@@ -529,17 +547,17 @@ public final class ClientAstral {
                 ClientCast.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
                 GlitterFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
                 ClientFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
+                PlayerFx.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
                 ClientPowers.render(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
                 ClientTeleport.renderMarker(e.getPoseStack(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             }
         } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             RiftView.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             BodyAura.finish(e.getPartialTick().getGameTimeDeltaPartialTick(false));
-            HandAura.finish(e.getPartialTick().getGameTimeDeltaPartialTick(false));
             if (RiftView.active()) return; // what follows belongs to your own view
             ClientPocket.renderLast(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
             StarTreeScreen.renderSky(e.getPoseStack(), e.getModelViewMatrix(), e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
-            AstralFx.upload(e.getCamera(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
+            AstralFx.upload(e.getCamera(), e.getProjectionMatrix(), e.getModelViewMatrix(), e.getPartialTick().getGameTimeDeltaPartialTick(false));
         }
     }
 
@@ -587,6 +605,7 @@ public final class ClientAstral {
             e.setCanceled(true);
             return;
         }
+        if (ClientHoles.onClick(e)) return;
         if (ClientTelekinesis.onClick(e)) return;
         if (ClientPocket.onClick(e)) return;
         if (isLocalIntangible()) {
@@ -631,6 +650,16 @@ public final class ClientAstral {
         if (!flightPosed(p) || AstralDoubleRenderer.isDouble(p)) return;
         if (AstralRegistry.isAstral(p)) FlightAnimator.hangCape(p);
         else TkFlight.hangCape(p);
+    }
+
+    /** Great effects shake the view, whatever else is turning it. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCameraShake(ViewportEvent.ComputeCameraAngles e) {
+        float[] s = ScreenFx.shakeAngles((float) e.getPartialTick());
+        if (s == null) return;
+        e.setYaw(e.getYaw() + s[0]);
+        e.setPitch(e.getPitch() + s[1]);
+        e.setRoll(e.getRoll() + s[2]);
     }
 
     @SubscribeEvent
@@ -686,6 +715,11 @@ public final class ClientAstral {
         e.setNewFovModifier(easeFlightFov(e.getPlayer(), e.getNewFovModifier(), !Float.isNaN(tk)));
         float k = AstralFx.fovScale() * ClientTeleport.fovScale(1.0F);
         if (k != 1.0F) e.setNewFovModifier(e.getNewFovModifier() * k);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onKickFov(ViewportEvent.ComputeFov e) {
+        if (e.usedConfiguredFov()) e.setFOV(Lumen.fov(e.getFOV()));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

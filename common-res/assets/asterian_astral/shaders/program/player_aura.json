@@ -10,7 +10,8 @@
     { "name": "OutSize",  "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
     { "name": "AuraTime", "type": "float", "count": 1, "values": [ 0.0 ] },
     { "name": "Strength", "type": "float", "count": 1, "values": [ 1.0 ] },
-    { "name": "Edges",    "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "Inner", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Edges",    "type": "float", "count": 1, "values": [ 0.0 ] },
     { "name": "Hue",      "type": "float", "count": 1, "values": [ 0.5 ] }
   ]
 }

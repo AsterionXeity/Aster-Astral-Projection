@@ -38,7 +38,6 @@ public class AstralDoubleRenderer extends LivingEntityRenderer<AstralDoubleEntit
     private static final Map<AstralBodyEntity, MirrorPlayer> PROXIES = new WeakHashMap<>();
 
     private final PlayerModel<AstralDoubleEntity> wide, slim;
-    private boolean glowing;
 
     public AstralDoubleRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.4F);
@@ -142,12 +141,16 @@ public class AstralDoubleRenderer extends LivingEntityRenderer<AstralDoubleEntit
     }
 
     @Override
+    public boolean shouldRender(AstralDoubleEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return !AstralBodyRenderer.inside(e) && super.shouldRender(e, frustum, x, y, z);
+    }
+
+    @Override
     public void render(AstralDoubleEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource buffers, int light) {
         MirrorPlayer proxy = proxyFor(e);
         if (proxy != null && entityRenderDispatcher.getRenderer(proxy) instanceof PlayerRenderer pr) {
             sync(proxy, e);
             pr.render(proxy, yaw, pt, ps, GhostBuffers.noText(buffers), light);
-            if (shouldShowName(e)) renderNameTag(e, e.getDisplayName(), ps, buffers, light);
             float k = 0.42F + 0.1F * Mth.sin((e.tickCount + pt) * 0.09F);
             pr.render(proxy, yaw, pt, ps, GhostBuffers.itemWash(buffers, 0.45F, 0.42F, 1.0F, k), LightTexture.FULL_BRIGHT);
             return;
@@ -157,12 +160,7 @@ public class AstralDoubleRenderer extends LivingEntityRenderer<AstralDoubleEntit
         model.leftArmPose = e.getOffhandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
         super.render(e, yaw, pt, ps, buffers, light);
         float k = 0.42F + 0.1F * Mth.sin((e.tickCount + pt) * 0.09F);
-        glowing = true; // once more in light alone: no second name tag
-        try {
-            super.render(e, yaw, pt, ps, GhostBuffers.itemWash(buffers, 0.45F, 0.42F, 1.0F, k), LightTexture.FULL_BRIGHT);
-        } finally {
-            glowing = false;
-        }
+        super.render(e, yaw, pt, ps, GhostBuffers.itemWash(buffers, 0.45F, 0.42F, 1.0F, k), LightTexture.FULL_BRIGHT); // once more in light alone
     }
 
     @Override
@@ -175,9 +173,10 @@ public class AstralDoubleRenderer extends LivingEntityRenderer<AstralDoubleEntit
         return AstralBodyRenderer.skinTexture(e);
     }
 
+    /** A likeness wears no name. */
     @Override
     protected boolean shouldShowName(AstralDoubleEntity e) {
-        return !glowing && e.hasCustomName() && e == entityRenderDispatcher.crosshairPickEntity;
+        return false;
     }
 
     private static final class MirrorPlayer extends RemotePlayer {

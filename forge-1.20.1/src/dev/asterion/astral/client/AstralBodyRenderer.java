@@ -41,7 +41,13 @@ public class AstralBodyRenderer extends LivingEntityRenderer<AstralBodyEntity, M
     /** Someone is walking about in it: they are what you see. */
     @Override
     public boolean shouldRender(AstralBodyEntity e, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
-        return !e.isWorn() && super.shouldRender(e, frustum, x, y, z);
+        return !e.isWorn() && !inside(e) && super.shouldRender(e, frustum, x, y, z);
+    }
+
+    /** You look out of your own eyes from within it (cast without a step aside, or held down by water): it would only fill your view. */
+    static boolean inside(net.minecraft.world.entity.Entity e) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.options.getCameraType().isFirstPerson() && e.getBoundingBox().inflate(0.35).contains(mc.gameRenderer.getMainCamera().getPosition());
     }
 
     static float hover(AstralBodyEntity e, float pt) {

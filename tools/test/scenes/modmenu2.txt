@@ -1,0 +1,11 @@
+close
+page asterian_astral.visuals
+wait 20
+page
+shot NAMEa
+close
+page asterian_astral.abilities.projection
+wait 20
+page
+shot NAMEb
+say done NAME
