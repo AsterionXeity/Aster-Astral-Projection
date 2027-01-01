@@ -194,7 +194,8 @@ void main() {
     float far = room(uv) / R, jit = grain(gl_FragCoord.xy);
     float b = -dot(o, rd);
     vec3 near = o + rd * b;
-    float miss = length(near);
+    // how near the look comes to it: with the hole behind the eye, no nearer than the eye itself is
+    float miss = b > 0.0 ? length(near) : length(o);
     vec3 light = vec3(0.0), back = scene;
     float left = 1.0;
     bool eaten = false;
@@ -245,7 +246,7 @@ void main() {
         if (!eaten && !land) light += mix(Hot, vec3(1.0), 0.5) * Shine * exp(-max(0.0, closest - 1.5) * 9.0) * 2.6 * left;
         // the innermost of the disc, wound round so often that it stands about the shadow as an even ring from wherever it is seen
         float gap = miss - shadowAt(length(o));
-        if (!eaten && gap > 0.0) light += (mix(Warm, Hot, exp(-gap * 2.2)) * exp(-gap * 1.9) * 1.15 + vec3(1.0) * exp(-gap * 9.0) * 0.8) * min(Disc.z, 1.5) * clamp(far - b + 1.0, 0.0, 1.0);
+        if (!eaten && gap > 0.0) light += (mix(Warm, Hot, exp(-gap * 2.2)) * exp(-gap * 1.9) * 1.15 + vec3(1.0) * exp(-gap * 9.0) * 0.8) * min(Disc.z, 1.5) * clamp(far - b + 1.0, 0.0, 1.0) * smoothstep(-1.0, 1.5, b);
     }
     vec3 c = back * left + light;
     if (Flare > 0.5) c += eaten ? vec3(0.0) : plume(o, rd, far, miss, 1.0);

@@ -213,7 +213,7 @@ public final class TestDriver {
                 case "hole" -> {
                     StringBuilder b = new StringBuilder();
                     for (dev.asterion.astral.BlackHoleEntity h : mc.level.getEntitiesOfClass(dev.asterion.astral.BlackHoleEntity.class, mc.player.getBoundingBox().inflate(500.0)))
-                        b.append(String.format(java.util.Locale.ROOT, " [phase %d charge %.2f blast %.0f size %.2f at %.0f away]", h.phase(), h.charge(), h.blast(), h.size(), h.distanceTo(mc.player)));
+                        b.append(String.format(java.util.Locale.ROOT, " [#%d phase %d charge %.2f blast %.0f size %.2f at %.0f away, %.1f %.1f %.1f]", h.getId(), h.phase(), h.charge(), h.blast(), h.size(), h.distanceTo(mc.player), h.getX(), h.getY(), h.getZ()));
                     AstralProjection.LOG.info("DBG hole {}: mine={}{} fps {}", rest, ClientHoles.mine() != null, b, mc.getFps());
                 }
                 case "fly" -> {
