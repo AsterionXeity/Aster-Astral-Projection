@@ -1,0 +1,91 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd astral stop
+cmd astral preset normal
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 70
+chat
+cmd astral level set 10
+fly on
+wait 5
+cmd tp @s ~ ~14 ~
+look 60 14
+focus
+holes on
+wait 10
+clickdown attack
+wait 20
+sounds charge0
+wait 20
+sounds charge1
+wait 20
+sounds charge2
+wait 20
+sounds charge3
+wait 20
+sounds charge4
+wait 20
+sounds charge5
+wait 20
+sounds charge6
+wait 20
+sounds charge7
+wait 20
+sounds charge8
+wait 20
+sounds charge9
+wait 20
+sounds charge10
+wait 20
+sounds charge11
+wait 20
+sounds charge12
+wait 20
+sounds charge13
+wait 20
+sounds charge14
+wait 20
+sounds charge15
+wait 20
+sounds charge16
+wait 20
+sounds charge17
+wait 20
+sounds charge18
+wait 20
+sounds charge19
+wait 20
+sounds charge20
+wait 20
+sounds charge21
+up attack
+wait 30
+wait 10
+sounds open0
+wait 10
+sounds open1
+wait 10
+sounds open2
+wait 10
+sounds open3
+wait 10
+sounds open4
+wait 10
+sounds open5
+wait 10
+sounds open6
+wait 10
+sounds open7
+wait 10
+sounds open8
+wait 10
+sounds open9
+wait 10
+sounds open10
+wait 10
+sounds open11
+holes off
+say done NAME

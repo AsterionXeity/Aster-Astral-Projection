@@ -10,7 +10,7 @@
   star_great.ogg   the great star landing: a deep blow, a roar that rolls away, and a long bright ring
   hole_burst.ogg   a black hole's end: everything drawn in to nothing, a beat of silence, and the burst
 
-  hole_pull.ogg    a loop: the draught into a hole, rising for ever; block_rip1-4 stone torn loose; block_swallow1-3 gone over the edge
+  hole_pull.ogg    a loop: the draught into a hole, rising for ever; hole_charge the whooshing riser of one in the hands; block_rip1-4 stone torn loose; block_swallow1-3 gone over the edge
 
 Usage: python tools/make_sounds.py   (needs numpy, scipy and soundfile)
 """
@@ -344,6 +344,22 @@ def hole_pull():
     save('hole_pull', x, 0.9)
 
 
+def hole_charge():
+    """A loop of six seconds, played faster as a hole is charged: one whoosh running into the next round the hands, and a chord that never stops climbing."""
+    T, n = 6.0, 6 * SR
+    t = np.arange(n) / SR
+    x, phase = np.zeros(n), 0.0
+    for i in range(7):
+        f = 55 * 2 ** (i + t / T)
+        x += np.exp(-0.5 * ((i + t / T - 2.4) / 1.1) ** 2) * (np.sin(phase + 2 * np.pi * (np.cumsum(f) - f[0]) / SR) + 0.5 * np.sin(1.5 * phase + 3 * np.pi * (np.cumsum(f) - f[0]) / SR))
+        phase += 2 * np.pi * np.sum(f) / SR
+    x = 0.30 * x / np.abs(x).max()
+    # three bands of air, each swelling after the one below it: every whoosh sweeps upward, with no edge anywhere that could knock
+    for lo, hi, a, late in ((220, 900, 0.55, 0.0), (700, 2600, 0.60, 0.16), (2200, 7500, 0.42, 0.32)):
+        x += a * noise(n, lo, hi) * (0.22 + 0.78 * (0.5 - 0.5 * np.cos(2 * np.pi * (t / 1.5 - late))) ** 2)
+    save('hole_charge', space(x, 1.6, 0.22, True), 0.9)
+
+
 def block_rip():
     """Stone tearing out of the ground: a crack, roots and gravel giving way, and the air rushing in after it."""
     for v, (deep, k) in enumerate(((150, 1.0), (118, 1.25), (185, 0.85), (96, 1.45)), 1):
@@ -377,6 +393,6 @@ def block_swallow():
 
 
 os.makedirs(OUT, exist_ok=True)
-which = os.sys.argv[1:] or ['hum', 'swell', 'rush', 'star_call', 'star_fall', 'star_impact', 'star_gather', 'star_great', 'hole_burst', 'quasar_gather', 'quasar_ignite', 'quasar_burn', 'quasar_collapse', 'nova', 'end_omen', 'end_wave', 'hole_pull', 'block_rip', 'block_swallow']
+which = os.sys.argv[1:] or ['hum', 'swell', 'rush', 'star_call', 'star_fall', 'star_impact', 'star_gather', 'star_great', 'hole_burst', 'quasar_gather', 'quasar_ignite', 'quasar_burn', 'quasar_collapse', 'nova', 'end_omen', 'end_wave', 'hole_pull', 'hole_charge', 'block_rip', 'block_swallow']
 for name in which:
     globals()[name]()

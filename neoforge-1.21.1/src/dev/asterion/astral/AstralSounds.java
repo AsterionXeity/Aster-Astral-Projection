@@ -24,7 +24,7 @@ public final class AstralSounds {
     public static final SoundEvent QUASAR_GATHER = of("quasar_gather"), QUASAR_IGNITE = of("quasar_ignite"), QUASAR_BURN = of("quasar_burn"),
             QUASAR_COLLAPSE = of("quasar_collapse"), NOVA = of("nova"), END_OMEN = of("end_omen"), END_WAVE = of("end_wave"),
             /** The draught into a hole (a loop), a piece of the land torn loose, and one going over the edge. */
-            HOLE_PULL = of("hole_pull"), BLOCK_RIP = of("block_rip"), BLOCK_SWALLOW = of("block_swallow");
+            HOLE_PULL = of("hole_pull"), HOLE_CHARGE = of("hole_charge"), BLOCK_RIP = of("block_rip"), BLOCK_SWALLOW = of("block_swallow");
 
     private static SoundEvent of(String name) {
         return SoundEvent.createVariableRangeEvent(AstralProjection.id(name));

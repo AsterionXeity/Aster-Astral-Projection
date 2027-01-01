@@ -309,10 +309,8 @@ public class BlackHoleEntity extends Entity {
         if (c != was) charge(o, c);
         entityData.set(SIZE, held(c));
         Telekinesis.busy(o);
-        // a third, two thirds, all of it: each is heard
-        for (int i = 1; i <= 3; i++) if (was < i / 3.0F - 1.0E-4F && c >= i / 3.0F - 1.0E-4F) {
-            Marvels.sound(sl, at, i == 3 ? AstralSounds.QUASAR_IGNITE : AstralSounds.STAR_GREAT, 1.0 + i * 0.8, i == 3 ? 1.5 : 0.7 + 0.2 * i);
-        }
+        // the riser tells how far it is; only that it is full is rung, and nothing here thuds
+        if (was < 1.0F - 1.0E-4F && c >= 1.0F - 1.0E-4F) Marvels.sound(sl, at, AstralSounds.STAR_GATHER, 1.6, 1.5);
     }
 
     /** Its caster let it go out. */

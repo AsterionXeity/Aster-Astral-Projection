@@ -137,6 +137,15 @@
       }
     ]
   },
+  "hole_charge": {
+    "subtitle": "subtitles.asterian_astral.hole_charge",
+    "sounds": [
+      {
+        "name": "asterian_astral:hole_charge",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "hole_pull": {
     "subtitle": "subtitles.asterian_astral.hole_pull",
     "sounds": [

@@ -369,6 +369,51 @@ public final class Spectacle {
 
     private static final Map<Entity, Draught> DRAUGHTS = new WeakHashMap<>();
 
+    /** One gathering between the hands: a whoosh that climbs in pitch and loudness with the charge, stays at the top once it is full, and falls away as it is let go. */
+    private static final class Riser extends AbstractTickableSoundInstance {
+        private final BlackHoleEntity of;
+
+        Riser(BlackHoleEntity of) {
+            super(AstralSounds.HOLE_CHARGE, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+            this.of = of;
+            looping = true;
+            delay = 0;
+            volume = 0.0F;
+            pitch = 0.6F;
+            tick();
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            boolean held = !of.isRemoved() && of.phase() == BlackHoleEntity.HELD;
+            if (of.level() != Minecraft.getInstance().level || !held && volume < 0.02F) {
+                stop();
+                return;
+            }
+            float c = of.chargeNow;
+            volume += ((held ? (0.28F + 0.62F * c) * (float) Math.min(1.0, Tune.VOLUME.get()) : 0.0F) - volume) * (held ? 0.15F : 0.3F);
+            if (held) pitch += (0.6F + 1.25F * c - pitch) * 0.2F;
+            x = of.getX();
+            y = of.getY();
+            z = of.getZ();
+        }
+    }
+
+    private static final Map<Entity, Riser> RISERS = new WeakHashMap<>();
+
+    private static void rising(BlackHoleEntity h) {
+        Riser r = RISERS.get(h);
+        if (r != null && !r.isStopped() && (h.tickCount % 20 != 0 || Minecraft.getInstance().getSoundManager().isActive(r))) return;
+        r = new Riser(h);
+        RISERS.put(h, r);
+        Minecraft.getInstance().getSoundManager().play(r);
+    }
+
     /** Keeps the draught of this hole sounding; {@code pulls} 0..1.5. */
     static void draught(Entity of, DoubleSupplier pulls) {
         Draught d = DRAUGHTS.get(of);
@@ -534,16 +579,16 @@ public final class Spectacle {
 
     // ------------------------------------------------------------------ a hole in the hands
 
-    /** The sound of a black hole, from its first breath between the hands to its last. */
+    /** The sound of a black hole, from when it leaves the hands to its last. */
     static void drag(BlackHoleEntity h) {
-        draught(h, () -> h.phase() == BlackHoleEntity.HELD ? 0.10 + 0.55 * h.chargeNow : h.phase() == BlackHoleEntity.THROWN ? 0.9 : 0.5 + 0.5 * h.size() / h.fullSize());
+        draught(h, () -> h.phase() == BlackHoleEntity.THROWN ? 0.9 : 0.5 + 0.5 * h.size() / h.fullSize());
     }
 
     /** Each tick while one is charged: the day goes, the ground trembles, and it is heard to grow. */
     static void gathering(Minecraft mc, BlackHoleEntity h) {
         Vec3 at = HoleHands.place(h, 1.0F);
         float c = h.chargeNow, near = ScreenFx.within(at.x, at.y, at.z, 40.0 + 60.0 * c, 120.0 + 180.0 * c);
-        drag(h);
+        rising(h);
         ScreenFx.night(near * smooth(c * 2.2F), near * 0.75F * c);
         ScreenFx.shake((0.02F + 0.22F * c * c) * near);
         ScreenFx.lamp(h, at.x, at.y, at.z, 7.0F + 26.0F * c, HOT, 1.0F + 2.2F * c, 0.12F);
@@ -557,7 +602,6 @@ public final class Spectacle {
             ScreenFx.shake((0.2F + 0.14F * i) * near);
             Motes.emit(GRAIN, 14_000 * i).at(at).ring(1.0, 0.3, 0, 1, 0).speed(8.0, 16.0 + 16.0 * i).life(0.5, 1.6).size(0.02, 0.10).go();
         }
-        if (c > 0.3F) ripping((ClientLevel) h.level(), h.position(), 8.0 + 22.0 * c, at, 7.0 * c, 0.35 + 0.5 * c);
     }
 
     /** Each frame while one is charged: the hole itself, light flowing into it out of the air, and all round its caster the land coming up to it. */
