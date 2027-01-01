@@ -306,7 +306,8 @@ void main() {
         return;
     }
 
-    vec2 c = (tc - 0.5) * 2.0;
+    // (by where this pixel is, not by what a hole has bent into it, or the border would slide off the screen beside one)
+    vec2 c = (texCoord - 0.5) * 2.0;
     vec2 ac = abs(c);
     // the rift is a rounded rectangle hugging the screen border, its band the same width on every side:
     // r runs from 0 deep inside to 1 at the border, measured in half screen heights from the nearest edge

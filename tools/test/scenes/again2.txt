@@ -1,0 +1,59 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+cmd astral preset normal
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 80
+chat
+hud on
+key hotbar.3
+cmd astral level set 10
+fly on
+wait 5
+cmd tp @s ~ ~14 ~
+look 60 14
+focus
+holes on
+wait 10
+rec NAME
+wait 5
+clickdown attack
+wait 320
+shot NAMEa
+up attack
+wait 12
+shot NAMEb
+hole opened
+wait 25
+shot NAMEc
+look 105 8
+wait 6
+look 150 5
+wait 8
+shot NAMEd
+look 195 5
+wait 6
+look 240 5
+wait 12
+shot NAMEe
+hole behind
+down forward
+down sprint
+wait 30
+shot NAMEf
+up sprint
+up forward
+wait 12
+look 60 5
+wait 25
+shot NAMEg
+hole after
+fps
+rec off
+holes off
+say done NAME

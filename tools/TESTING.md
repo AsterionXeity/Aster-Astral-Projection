@@ -48,6 +48,8 @@ One command a line:
 | `snd`, `fps`, `log`, `keys` | write sounds playing, frame rate, effect state, key settings to the log (`DBG`) |
 | `bot add` | a second player "Starling" joins, with nobody behind it; `bot at x y z yaw`, `bot kit`, `bot project`, `bot back`, `bot possess`, `bot double`, `bot power` (telekinesis on or off), `bot hurt`, `bot kill`, `bot leave`, `bot cursor` |
 | `bot sleep x y z`, `bot wake`, `bot dream` | the bot lies down in a bed there (at night), gets up, or walks into the nearest dream; `bot mysleep x y z`, `bot mywake` do the first two with you |
+| `pocket text` | what the astral pocket holds, by the server and as shown |
+| `rejoin text` | leaves the throwaway world and opens it again; the scene then goes on (wait 200 before projecting: 10 s cooldown) |
 | `respawn`, `say text` | back to life after dying; writes a line to the log |
 | `bot tk 9` | the bot uses a power (9: flight on or off) |
 | `bot cpm me` | the same model for you |

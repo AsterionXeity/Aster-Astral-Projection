@@ -267,7 +267,10 @@ void main() {
 
     if (sky && Night.w > 0.002 && (N > 0.002 || Spirit > 0.002)) {
         vec3 sd = dir;
-        if (Well.w > 0.002) sd = normalize(rotateAbout(dir, toHole, Well.w * (0.62 / (ang + 0.16)) + WellAt.y));
+        // the sky is drawn round the hole only near it, and keeps its place everywhere else: turned as a whole about a hole that moves, it would reel
+        if (Well.w > 0.002) sd = normalize(rotateAbout(dir, toHole, Well.w * (0.34 / (ang + 0.22)) * (1.0 - smoothstep(0.5, 1.5, ang))));
+        // and all of it wheels slowly about the zenith
+        sd = normalize(rotateAbout(sd, vec3(0.0, 1.0, 0.0), WellAt.y));
         float px = pixel * (Well.w > 0.002 ? 1.6 : 1.0);
         vec3 g = galaxy(sd, px, N * (1.0 - 0.55 * Night.y));
         if (Gate.w > 0.1 && Gate.y > 0.5 && dir.y > 0.02) {

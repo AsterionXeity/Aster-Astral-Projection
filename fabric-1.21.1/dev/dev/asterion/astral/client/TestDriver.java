@@ -509,6 +509,36 @@ public final class TestDriver {
                         AstralProjection.LOG.info("DBG depth failed {}", ex.toString());
                     }
                 }
+                case "pocket" -> {
+                    // what the pocket holds, by the server and as it is shown to you
+                    var sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+                    java.lang.reflect.Method all = dev.asterion.astral.Pocket.class.getDeclaredMethod("entries", net.minecraft.world.entity.player.Player.class);
+                    all.setAccessible(true);
+                    StringBuilder b = new StringBuilder();
+                    for (Object o : (net.minecraft.nbt.ListTag) all.invoke(null, sp)) {
+                        var t = (net.minecraft.nbt.CompoundTag) o;
+                        b.append(dev.asterion.astral.Pocket.loadStack(sp.registryAccess(), t.getCompound("Item")).getItem()).append(" x").append(t.getInt("Count")).append(", ");
+                    }
+                    Field f = ClientPocket.class.getDeclaredField("ENTRIES");
+                    f.setAccessible(true);
+                    AstralProjection.LOG.info("DBG pocket {}: inside={} shown={} kept: {}", rest, ClientPocket.inside(), ((java.util.Map<?, ?>) f.get(null)).size(), b);
+                }
+                case "rejoin" -> {
+                    // leaves the world as the menu does; the title screen then opens it again, and the scene goes on
+                    String name = mc.getSingleplayerServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).normalize().getFileName().toString();
+                    if (!name.startsWith("AstralThrowaway")) {
+                        AstralProjection.LOG.warn("DBG not leaving {}", name);
+                        break;
+                    }
+                    Files.writeString(mc.gameDirectory.toPath().resolve("astral_test_world.txt"), name + " 0 again");
+                    wait = 60;
+                    AstralProjection.LOG.info("DBG rejoin {}", rest);
+                    mc.tell(() -> {
+                        mc.level.disconnect();
+                        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(net.minecraft.network.chat.Component.translatable("menu.savingLevel")));
+                        mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+                    });
+                }
                 case "fps" -> AstralProjection.LOG.info("DBG fps {}", mc.getFps());
                 case "log" -> {
                     PostChain ch = mc.gameRenderer.currentEffect();

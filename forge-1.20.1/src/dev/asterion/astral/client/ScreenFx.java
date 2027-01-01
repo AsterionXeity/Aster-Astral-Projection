@@ -237,7 +237,7 @@ public final class ScreenFx {
         }
         night += Mth.clamp(nightWant - night, -1.0F / 70.0F, 1.0F / 30.0F);
         hole += Mth.clamp(holeWant - hole, -1.0F / 50.0F, 1.0F / 30.0F);
-        spin = (spin + 0.012F * hole) % Mth.TWO_PI;
+        spin = (spin + 0.0015F * hole) % Mth.TWO_PI;
         if (spin < spinO) spinO -= Mth.TWO_PI;
         nightWant = holeWant = 0.0F;
         gateRO = gateR;

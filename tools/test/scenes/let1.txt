@@ -1,0 +1,18 @@
+close
+cmd astral stop
+calm
+fly on
+key hotbar.3
+focus
+holes on
+wait 10
+clickdown attack
+wait 40
+hole held
+up attack
+wait 20
+hole let-go
+cmd astral stop
+holes off
+wait 10
+say done NAME

@@ -172,10 +172,11 @@ public final class PocketSky {
         for (int i = 0; i < at.size(); i++) {
             Vector3f p = at.get(i);
             float[] l = look.get(i); // size, strength, hue
-            float pulse = 0.85F + 0.15F * Mth.sin(time * 0.08F + i * 1.9F);
+            // far off it keeps the size a light has from eight blocks away, or the thing would be lost among the stars
+            float pulse = (0.85F + 0.15F * Mth.sin(time * 0.08F + i * 1.9F)) * Math.max(1.0F, p.length() / 8.0F), core = Math.max(1.0F, p.length() / 8.0F);
             float r = Mth.lerp(l[2], 0.4F, 0.7F), g = Mth.lerp(l[2], 0.55F, 0.4F);
             quad(vc, m, p, left, up, l[0] * 1.6F * pulse, 0.0F, 0.5F, r, g, 1.0F, 0.55F * l[1]);
-            quad(vc, m, p, left, up, l[0] * 0.7F, 0.0F, 0.5F, 0.85F, 0.85F, 1.0F, 0.5F * l[1] * pulse);
+            quad(vc, m, p, left, up, l[0] * 0.7F * core, 0.0F, 0.5F, 0.85F, 0.85F, 1.0F, 0.5F * l[1]);
             quad(vc, m, p, left, up, l[0] * 1.2F * pulse, 0.5F, 1.0F, r, g, 1.0F, 0.35F * l[1]);
         }
         buffers.endBatch(starType);

@@ -200,6 +200,11 @@ public final class AstralFx {
         return Mth.lerp(pt, bodyDangerO, bodyDanger);
     }
 
+    /** How much of the glowing border stands at the edges of the screen, 0..1. */
+    static float border(float pt) {
+        return shaderRunning() ? Mth.clamp((1.6F - Mth.lerp(pt, holeO, hole)) / 0.4F, 0.0F, 1.0F) : 0.0F;
+    }
+
     static float power(float pt) {
         return Mth.lerp(pt, powerO, power);
     }

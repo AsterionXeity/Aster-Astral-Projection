@@ -46,6 +46,9 @@ public final class ClientHoles {
         if (!button) up = true;
         // out of the body the game tells nobody of a click
         else if (up && mc.screen == null && (ready || holding)) press();
+        // one that a slow server brought only after we had stopped waiting for it is still yours to let go of
+        if (freed > 0) freed--;
+        else if (!holding && mine() != null) holding = true;
         if (holding) {
             holdAge++;
             // the button up: off it goes. A screen in the way takes the button from you, so then you take hold of it again first
@@ -96,6 +99,8 @@ public final class ClientHoles {
     /** You are holding one, or have just asked for one; a screen came between; and the button has been up since it last did something. */
     private static boolean holding, sticky, up;
     private static int holdAge;
+    /** Ticks left for the server to hear that you let go. */
+    private static int freed;
     private static BlackHoleEntity mine;
 
     static boolean isReady() {
@@ -117,6 +122,7 @@ public final class ClientHoles {
 
     private static void letGo(boolean thrown) {
         holding = sticky = false;
+        freed = 20;
         ClientPowers.send(Telekinesis.HOLE_THROW, thrown ? 0.0F : -1.0F);
     }
 

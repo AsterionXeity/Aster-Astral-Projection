@@ -1,0 +1,192 @@
+close
+cam 0
+respawn
+cmd gamemode creative
+cmd weather clear
+cmd time set 6000
+cmd astral stop
+cmd astral preset normal
+calm
+cmd spreadplayers PX PZ 0 30 false @s
+wait 120
+cmd kill @e[type=item]
+cmd clear @s
+cmd kill @e[type=item]
+cmd astral level set 20
+cmd item replace entity @s hotbar.0 with diamond_sword
+cmd item replace entity @s hotbar.1 with diamond 16
+cmd item replace entity @s hotbar.2 with golden_apple 8
+cmd item replace entity @s hotbar.3 with amethyst_shard 32
+cmd item replace entity @s hotbar.4 with grass_block 32
+cmd item replace entity @s hotbar.5 with ender_pearl 8
+cmd item replace entity @s hotbar.6 with enchanted_book
+cmd item replace entity @s hotbar.7 with lantern 8
+cmd item replace entity @s hotbar.8 with netherite_pickaxe
+wait 10
+chat
+hud on
+focus
+look 20 5
+rec NAME
+wait 20
+cast project
+wait 80
+astral projected
+key pocket
+wait 70
+pocket empty
+shot NAMEa
+key hotbar.1
+wait 4
+look 0 -8
+wait 4
+key drop
+wait 5
+key hotbar.2
+wait 4
+look 14 4
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+key drop
+wait 5
+key hotbar.3
+wait 4
+look 28 -2
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+key hotbar.4
+wait 4
+look 42 -8
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+key drop
+wait 5
+key hotbar.5
+wait 4
+look 56 4
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+wait 20
+pocket thrown
+look 28 0
+wait 25
+shot NAMEb
+turn 3 120
+wait 125
+key pocket
+wait 45
+astral left1
+key pocket
+wait 55
+look 28 0
+wait 12
+pocket back1
+shot NAMEc1
+key pocket
+wait 45
+astral left2
+key pocket
+wait 55
+look 28 0
+wait 12
+pocket back2
+shot NAMEc2
+key hotbar.6
+wait 4
+look 70 -8
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+key hotbar.7
+wait 4
+look 84 4
+wait 4
+key drop
+wait 5
+key hotbar.8
+wait 4
+look 98 -2
+wait 4
+key drop
+wait 5
+key drop
+wait 5
+key hotbar.9
+wait 4
+look 112 -8
+wait 4
+key drop
+wait 5
+wait 15
+pocket more
+look 60 0
+wait 15
+shot NAMEd
+key pocket
+wait 45
+astral left3
+key pocket
+wait 55
+look 28 0
+wait 12
+pocket back3
+shot NAMEc3
+key pocket
+wait 40
+key project
+wait 40
+astral body
+rejoin one
+wait 190
+focus
+wait 5
+cast project
+wait 80
+key pocket
+wait 70
+pocket afterworld1
+look 28 0
+wait 20
+shot NAMEe
+look 90 0
+wait 20
+shot NAMEf
+rejoin inside-the-pocket
+wait 60
+astral after-quitting-inside
+shot NAMEg
+wait 190
+focus
+wait 5
+cast project
+wait 80
+key pocket
+wait 70
+pocket afterworld2
+look 45 0
+wait 20
+shot NAMEh
+turn 3 120
+wait 125
+key pocket
+wait 40
+key project
+wait 50
+astral end
+fps
+rec off
+say done NAME

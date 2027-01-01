@@ -554,7 +554,7 @@ public final class Spectacle {
         Swarm.hole(at, axis, r1, outer1, Math.min(1.6F, disc), out);
         Lumen.body("quasar", at, p -> p.f("R", r1).f("Axis", (float) axis.x, (float) axis.y, (float) axis.z).f("Disc", 2.9F, outer1, disc, 0.055F)
                 .f("Jet", jet, half1, up1, down1).f("Hot", HOT[0], HOT[1], HOT[2]).f("Warm", WARM[0], WARM[1], WARM[2]).f("Cold", COLD[0], COLD[1], COLD[2])
-                .f("Spin", (float) (spin % 5000.0)).f("Pull", 1.0F).f("Shine", shine).f("Flare", plume ? 1.0F : 0.0F));
+                .f("Spin", (float) (spin % 5000.0)).f("Pull", 1.0F).f("Shine", shine).f("Flare", plume ? 1.0F : 0.0F).f("Border", AstralFx.border(1.0F)));
     }
 
     static void sunBody(Vec3 at, float r, float power, float seed) {

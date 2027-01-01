@@ -188,8 +188,12 @@ vec4 disc(vec3 p, vec3 v, float r, float h, vec3 side, vec3 over) {
     return vec4(c * (0.6 + 2.5 * hot * hot) * dop * dop * dop * dens, dens);
 }
 
+uniform float Border; // how much of the glowing edge of the screen is up: it is already in the picture, and is not part of the sky to be bent
+
 void main() {
     vec3 scene = texture(Scene, uv).rgb;
+    vec2 size = vec2(textureSize(Scene, 0)), rimmed = vec2(size.y / size.x, 1.0) * 0.07 * Border, toEdge = min(uv, 1.0 - uv) * vec2(size.x / size.y, 1.0);
+    float hold = Border * (1.0 - smoothstep(0.03, 0.14, min(toEdge.x, toEdge.y)));
     vec3 rd = look(uv), o = -At / R;
     float far = room(uv) / R, jit = grain(gl_FragCoord.xy);
     float b = -dot(o, rd);
@@ -238,7 +242,7 @@ void main() {
             if (q.w > 0.0) {
                 s = 1.0 - abs(1.0 - mod(s, 2.0));
                 float bent = 1.0 - smoothstep(FIELD * 0.6, FIELD * 0.98, miss);
-                s = mix(uv, s, bent);
+                s = mix(uv, clamp(s, rimmed, 1.0 - rimmed), bent * (1.0 - hold));
                 if (texture(Depth, s).r >= 1.0 || room(s) > length(At) * 0.6) back = beyond(s, uv);
             } else back = scene * 0.3;
         }
@@ -251,5 +255,6 @@ void main() {
     vec3 c = back * left + light;
     if (Flare > 0.5) c += eaten ? vec3(0.0) : plume(o, rd, far, miss, 1.0);
     else c += jets(o, rd, far, b, eaten, jit);
+    c = mix(c, max(c, scene), hold);
     color = vec4(max(c, vec3(0.0)), 1.0);
 }

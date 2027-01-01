@@ -83,6 +83,7 @@ final class TestFilm {
             th.setDaemon(true);
             th.start();
             on = true;
+            AstralProjection.LOG.info("DBG rec start {}", System.currentTimeMillis());
         } catch (Exception ex) {
             AstralProjection.LOG.warn("DBG rec could not start", ex);
         }
